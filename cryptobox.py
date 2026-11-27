@@ -13,6 +13,7 @@ Permet de chiffrer, déchiffrer, casser par force brute et analyser :
 - Transposition par colonnes
 - Vigenère (conventions TP2)
 - Casseur automatique de Vigenère (longueur connue ou automatique 2 à 10)
+- Interface Web moderne & API intégrée
 =============================================================================
 """
 
@@ -52,6 +53,7 @@ def afficher_menu():
     print(" [4] Chiffre de Vigenère (Chiffrer / Déchiffrer)")
     print(" [5] Casseur de Vigenère (Longueur connue / Recherche 2-10)")
     print(" [6] Démonstration & Résolution complète des Challenges (Binôme 34)")
+    print(" [7] Lancer l'Application Web Moderne (Navigateur)")
     print(" [0] Quitter")
     print("="*50)
 
@@ -156,7 +158,7 @@ def lancer_interactif():
     print(BANNER)
     while True:
         afficher_menu()
-        choix = input("Entrez votre choix (0-6) : ").strip()
+        choix = input("Entrez votre choix (0-7) : ").strip()
         if choix == "0":
             print("\nFermeture de CryptoBox. Au revoir !\n")
             break
@@ -173,6 +175,9 @@ def lancer_interactif():
         elif choix == "6":
             import solve_all
             solve_all.resoudre_tout()
+        elif choix == "7":
+            import web_server
+            web_server.demarrer_serveur_web()
         else:
             print("Choix invalide, veuillez réessayer.")
 
@@ -182,9 +187,14 @@ def main():
             import solve_all
             solve_all.resoudre_tout()
             return
+        elif sys.argv[1] in ("--web", "-w", "web"):
+            import web_server
+            web_server.demarrer_serveur_web()
+            return
         elif sys.argv[1] in ("--help", "-h"):
             print("Usage: python cryptobox.py [options]")
-            print("  Sans option : Lance le menu interactif")
+            print("  Sans option : Lance le menu interactif terminal")
+            print("  --web       : Démarre le serveur et ouvre l'interface Web moderne")
             print("  --solve     : Résout et affiche tous les challenges des TP 1 et TP 2")
             return
     lancer_interactif()

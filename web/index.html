@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoBox · Suite Cryptographique (TP1 & TP2)</title>
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-surface: #111827;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --border-focus: #3b82f6;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --code-bg: #0b0f19;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-card);
+            background: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        .badge-primary {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.35rem;
+            padding: 0 1.5rem;
+            max-width: 1280px;
+            margin: 0.5rem auto 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 0.65rem 1.15rem;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            background: transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-tab.active {
+            color: #60a5fa;
+            background: var(--bg-surface);
+            border-color: var(--border-card);
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        main {
+            max-width: 1280px;
+            width: 100%;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-card);
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #d1d5db;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            background: var(--code-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            color: #f3f4f6;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.65rem 1.15rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-card);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-accent:hover {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            transform: translateY(-1px);
+        }
+
+        .result-box {
+            background: var(--code-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 0.85rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.95rem;
+            color: #34d399;
+            word-break: break-all;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .copy-btn {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.3rem 0.5rem;
+            font-size: 0.75rem;
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+        }
+
+        .copy-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Timeline and Challenge Cards */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 6px;
+            bottom: 6px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .timeline-step {
+            position: relative;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -1.5rem;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 3px solid var(--bg-surface);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .flag-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .flag-title {
+            font-size: 0.82rem;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        .flag-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 1px;
+            margin-top: 0.2rem;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-muted);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr.highlight {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            font-weight: bold;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            border-radius: 6px;
+        }
+
+        /* Toast notifications */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1e293b;
+            color: white;
+            border: 1px solid #3b82f6;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span>🛡️ CryptoBox</span>
+            </div>
+            <div class="badge-group">
+                <span class="badge badge-primary">Binôme 34</span>
+                <span class="badge">TP1 & TP2 Conforme</span>
+                <span class="badge" style="color: #34d399; border-color: rgba(52, 211, 153, 0.3);">Serveur API Actif</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('challenges')">🏆 Défis Binôme 34 (1-Clic)</button>
+            <button class="nav-tab" onclick="switchTab('cesar')">🏛️ César</button>
+            <button class="nav-tab" onclick="switchTab('substitution')">🔀 Substitution</button>
+            <button class="nav-tab" onclick="switchTab('transposition')">📊 Transposition</button>
+            <button class="nav-tab" onclick="switchTab('vigenere')">🗝️ Vigenère</button>
+            <button class="nav-tab" onclick="switchTab('casseur')">🕵️ Casseur de Vigenère</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- TAB 1: CHALLENGES BINOME 34 -->
+        <section id="tab-challenges" class="tab-content active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div>
+                    <h2 style="font-size: 1.5rem; font-weight: 800;">Résolution Complète des Challenges</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Déchiffrement couche par couche du TP 1 et résolution des modules du TP 2.</p>
+                </div>
+                <button class="btn-accent" onclick="resoudreTousChallenges()" id="btn-resolve-all">
+                    ⚡ Exécuter la Résolution Complète
+                </button>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));">
+                <!-- TP 1 CARD -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">TP 1 · Message à Trois Couches</div>
+                        <span class="badge badge-primary">Binôme 34</span>
+                    </div>
+                    <p class="card-desc">
+                        Message intercepté : <code style="color: #60a5fa;">ZXCXCYREIF</code><br>
+                        Ordre inverse de déchiffrement : Couche 3 (Transposition) $\to$ Couche 2 (Substitution) $\to$ Couche 1 (César).
+                    </p>
+
+                    <div class="timeline" id="timeline-tp1">
+                        <div class="timeline-step">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div style="font-weight: 600; font-size: 0.85rem; color: #93c5fd;">Couche 3 : Inversion Transposition (PLUIE)</div>
+                                <div style="font-size: 0.95rem; font-family: monospace; color: #f3f4f6;" id="c3-res">En attente...</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-step">
+                            <div class="timeline-dot" style="background: #a78bfa;"></div>
+                            <div class="timeline-content">
+                                <div style="font-weight: 600; font-size: 0.85rem; color: #c4b5fd;">Couche 2 : Inversion Substitution (QVPO...)</div>
+                                <div style="font-size: 0.95rem; font-family: monospace; color: #f3f4f6;" id="c2-res">En attente...</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-step">
+                            <div class="timeline-dot" style="background: #34d399;"></div>
+                            <div class="timeline-content">
+                                <div style="font-weight: 600; font-size: 0.85rem; color: #6ee7b7;">Couche 1 : César Brute-force ($k=10$)</div>
+                                <div style="font-size: 0.95rem; font-family: monospace; color: #34d399;" id="c1-res">En attente...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flag-card">
+                        <div>
+                            <div class="flag-title">Flag TP 1 (8 premières lettres)</div>
+                            <div class="flag-value" id="flag-tp1">BSD{...}</div>
+                        </div>
+                        <button class="btn-secondary copy-btn" onclick="copyText('flag-tp1')">Copier</button>
+                    </div>
+                </div>
+
+                <!-- TP 2 CARDS -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- ETAPE 1 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">TP 2 · Étape 1 : Flag Vigenère</div>
+                            <span class="badge">Clé : SFMYUHWKCP</span>
+                        </div>
+                        <p class="card-desc">Déchiffrement du message court <code style="color: #60a5fa;">KAAXBGFF</code> avec la clé fournie.</p>
+                        <div class="flag-card">
+                            <div>
+                                <div class="flag-title">Flag Étape 1</div>
+                                <div class="flag-value" id="flag-tp2-e1">BSD{...}</div>
+                            </div>
+                            <button class="btn-secondary copy-btn" onclick="copyText('flag-tp2-e1')">Copier</button>
+                        </div>
+                    </div>
+
+                    <!-- ETAPE 2 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">TP 2 · Étape 2 : Flag Casseur ($L = 6$)</div>
+                            <span class="badge">Analyse fréquentielle</span>
+                        </div>
+                        <p class="card-desc" id="c2-preview">Texte chiffré de 2815 caractères découpé en 6 colonnes.</p>
+                        <div class="flag-card">
+                            <div>
+                                <div class="flag-title">Clé Retrouvée / Flag Étape 2</div>
+                                <div class="flag-value" id="flag-tp2-e2">BSD{...}</div>
+                            </div>
+                            <button class="btn-secondary copy-btn" onclick="copyText('flag-tp2-e2')">Copier</button>
+                        </div>
+                    </div>
+
+                    <!-- BONUS -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">TP 2 · Bonus : Longueur Inconnue</div>
+                            <span class="badge" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">+2 Points</span>
+                        </div>
+                        <p class="card-desc" id="bonus-preview">Scan automatique $L \in [2, 10]$ par score de français.</p>
+                        <div class="flag-card">
+                            <div>
+                                <div class="flag-title">Clé Retrouvée / Flag Bonus ($L=8$)</div>
+                                <div class="flag-value" id="flag-tp2-bonus">BSD{...}</div>
+                            </div>
+                            <button class="btn-secondary copy-btn" onclick="copyText('flag-tp2-bonus')">Copier</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CESAR -->
+        <section id="tab-cesar" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🏛️ Chiffre de César</div>
+                        <button class="badge badge-primary" onclick="chargerExempleCesar()">Charger Exemple (BONJOUR, k=3)</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Message (A-Z uniquement) :</label>
+                        <input type="text" id="cesar-msg" value="BONJOUR">
+                    </div>
+                    <div class="form-group">
+                        <label>Décalage k (1-25) : <span id="cesar-k-val" style="color: #60a5fa; font-weight: bold;">3</span></label>
+                        <input type="range" id="cesar-k" min="1" max="25" value="3" oninput="document.getElementById('cesar-k-val').innerText = this.value">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="actionCesar('chiffrer')">Chiffrer</button>
+                        <button class="btn-secondary" onclick="actionCesar('dechiffrer')">Déchiffrer</button>
+                        <button class="btn-accent" onclick="actionCesar('brute_force')">Force Brute (25 clés)</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Résultat :</label>
+                        <div class="result-box">
+                            <span id="cesar-res">ERQMRXU</span>
+                            <button class="copy-btn" onclick="copyText('cesar-res')">Copier</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🔍 Résultats de la Force Brute</div>
+                        <span class="badge">25 Clés</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="table-cesar-bf">
+                            <thead>
+                                <tr><th>Clé k</th><th>Texte Déchiffré</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="2" style="text-align: center; color: var(--text-muted);">Cliquez sur "Force Brute" pour tester les 25 clés</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SUBSTITUTION -->
+        <section id="tab-substitution" class="tab-content">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div class="card-header">
+                    <div class="card-title">🔀 Substitution Monoalphabétique</div>
+                    <button class="badge badge-primary" onclick="chargerExempleSub()">Charger Exemple (ATTAQUE)</button>
+                </div>
+                <div class="form-group">
+                    <label>Clé de Substitution (Alphabet de 26 lettres) :</label>
+                    <input type="text" id="sub-key" value="QWERTYUIOPASDFGHJKLZXCVBNM">
+                </div>
+                <div class="form-group">
+                    <label>Message :</label>
+                    <textarea id="sub-msg">ATTAQUE</textarea>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="actionSub('chiffrer')">Chiffrer</button>
+                    <button class="btn-secondary" onclick="actionSub('dechiffrer')">Déchiffrer</button>
+                </div>
+                <div class="form-group">
+                    <label>Résultat :</label>
+                    <div class="result-box">
+                        <span id="sub-res">QZZQJXT</span>
+                        <button class="copy-btn" onclick="copyText('sub-res')">Copier</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: TRANSPOSITION -->
+        <section id="tab-transposition" class="tab-content">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div class="card-header">
+                    <div class="card-title">📊 Transposition par Colonnes</div>
+                    <button class="badge badge-primary" onclick="chargerExempleTransp()">Charger Exemple (PORTE)</button>
+                </div>
+                <div class="form-group">
+                    <label>Mot-clé :</label>
+                    <input type="text" id="transp-key" value="PORTE">
+                </div>
+                <div class="form-group">
+                    <label>Message (les 'X' de bourrage sont ajoutés automatiquement) :</label>
+                    <textarea id="transp-msg">RENDEZVOUSAMIDI</textarea>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="actionTransp('chiffrer')">Chiffrer</button>
+                    <button class="btn-secondary" onclick="actionTransp('dechiffrer')">Déchiffrer</button>
+                </div>
+                <div class="form-group">
+                    <label>Résultat :</label>
+                    <div class="result-box">
+                        <span id="transp-res">ESIEVMRZANOIDUD</span>
+                        <button class="copy-btn" onclick="copyText('transp-res')">Copier</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: VIGENERE -->
+        <section id="tab-vigenere" class="tab-content">
+            <div class="card" style="max-width: 850px; margin: 0 auto;">
+                <div class="card-header">
+                    <div class="card-title">🗝️ Chiffre de Vigenère (Conventions TP 2)</div>
+                    <div class="badge-group">
+                        <button class="badge badge-primary" onclick="chargerExempleVig1()">Exemple 1 (CLE)</button>
+                        <button class="badge badge-primary" onclick="chargerExempleVig2()">Exemple 2 (TP)</button>
+                    </div>
+                </div>
+                <p class="card-desc">
+                    Conventions : Majuscules, accents retirés (NFKD), ponctuation/espaces/chiffres préservés, avance de clé uniquement sur les lettres.
+                </p>
+                <div class="form-group">
+                    <label>Clé :</label>
+                    <input type="text" id="vig-key" value="CLE">
+                </div>
+                <div class="form-group">
+                    <label>Message :</label>
+                    <textarea id="vig-msg">ATTAQUE A L'AUBE</textarea>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="actionVigenere('chiffrer')">Chiffrer</button>
+                    <button class="btn-secondary" onclick="actionVigenere('dechiffrer')">Déchiffrer</button>
+                </div>
+                <div class="form-group">
+                    <label>Résultat :</label>
+                    <div class="result-box">
+                        <span id="vig-res">CEXCBYG L P'CFFG</span>
+                        <button class="copy-btn" onclick="copyText('vig-res')">Copier</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: CASSEUR -->
+        <section id="tab-casseur" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🕵️ Casseur Automatique de Vigenère</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Mode de cryptanalyse :</label>
+                        <select id="casseur-mode" onchange="toggleCasseurMode()">
+                            <option value="longueur_connue">Partie B : Longueur L connue</option>
+                            <option value="longueur_inconnue">Bonus : Recherche automatique (L = 2 à 10)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-casseur-l">
+                        <label>Longueur L :</label>
+                        <input type="number" id="casseur-l" value="6" min="1" max="25">
+                    </div>
+                    <div class="form-group">
+                        <label>Texte chiffré :</label>
+                        <textarea id="casseur-texte" style="min-height: 120px;" placeholder="Collez le texte chiffré ici..."></textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="lancerCasseur()">Déchiffrer Automatiquement</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 Rapport d'Analyse</div>
+                        <span class="badge" id="casseur-status">Prêt</span>
+                    </div>
+                    <div class="flag-card" style="margin-top: 0;">
+                        <div>
+                            <div class="flag-title">Clé identifiée</div>
+                            <div class="flag-value" id="casseur-cle-res">---</div>
+                        </div>
+                        <button class="btn-secondary copy-btn" onclick="copyText('casseur-cle-res')">Copier</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aperçu du texte déchiffré :</label>
+                        <div class="result-box" style="min-height: 100px; align-items: flex-start; color: #f3f4f6;">
+                            <span id="casseur-dec-res">Le résultat apparaîtra ici...</span>
+                        </div>
+                    </div>
+
+                    <div id="casseur-table-wrapper" style="display: none;">
+                        <label style="margin-bottom: 0.3rem;">Scores de lisibilité par longueur L :</label>
+                        <div class="table-container">
+                            <table id="table-casseur-scores">
+                                <thead>
+                                    <tr><th>L</th><th>Clé</th><th>Score Lisibilité</th><th>Visualisation</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast">Copié dans le presse-papier !</div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function showToast(msg = "Copié dans le presse-papier !") {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text);
+            showToast();
+        }
+
+        async function postAPI(endpoint, data) {
+            try {
+                const res = await fetch('/api/' + endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await res.json();
+            } catch (err) {
+                showToast("Erreur serveur API");
+                console.error(err);
+            }
+        }
+
+        // --- CESAR ---
+        function chargerExempleCesar() {
+            document.getElementById('cesar-msg').value = "BONJOUR";
+            document.getElementById('cesar-k').value = 3;
+            document.getElementById('cesar-k-val').innerText = "3";
+        }
+
+        async function actionCesar(action) {
+            const msg = document.getElementById('cesar-msg').value;
+            const k = document.getElementById('cesar-k').value;
+            const data = await postAPI('cesar', { action, message: msg, k });
+            
+            if (action === 'brute_force') {
+                const tbody = document.querySelector('#table-cesar-bf tbody');
+                tbody.innerHTML = '';
+                for (let i = 1; i <= 25; i++) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>k = ${i}</td><td>${data.result[i]}</td>`;
+                    tbody.appendChild(tr);
+                }
+            } else {
+                document.getElementById('cesar-res').innerText = data.result;
+            }
+        }
+
+        // --- SUBSTITUTION ---
+        function chargerExempleSub() {
+            document.getElementById('sub-msg').value = "ATTAQUE";
+            document.getElementById('sub-key').value = "QWERTYUIOPASDFGHJKLZXCVBNM";
+        }
+
+        async function actionSub(action) {
+            const msg = document.getElementById('sub-msg').value;
+            const cle = document.getElementById('sub-key').value;
+            const data = await postAPI('substitution', { action, message: msg, cle });
+            if (data.error) {
+                alert(data.error);
+            } else {
+                document.getElementById('sub-res').innerText = data.result;
+            }
+        }
+
+        // --- TRANSPOSITION ---
+        function chargerExempleTransp() {
+            document.getElementById('transp-msg').value = "RENDEZVOUSAMIDI";
+            document.getElementById('transp-key').value = "PORTE";
+        }
+
+        async function actionTransp(action) {
+            const msg = document.getElementById('transp-msg').value;
+            const mot_cle = document.getElementById('transp-key').value;
+            const data = await postAPI('transposition', { action, message: msg, mot_cle });
+            if (data.error) {
+                alert(data.error);
+            } else {
+                document.getElementById('transp-res').innerText = data.result;
+            }
+        }
+
+        // --- VIGENERE ---
+        function chargerExempleVig1() {
+            document.getElementById('vig-msg').value = "ATTAQUE A L'AUBE";
+            document.getElementById('vig-key').value = "CLE";
+        }
+        function chargerExempleVig2() {
+            document.getElementById('vig-msg').value = "LA CLE, 14H";
+            document.getElementById('vig-key').value = "TP";
+        }
+
+        async function actionVigenere(action) {
+            const msg = document.getElementById('vig-msg').value;
+            const cle = document.getElementById('vig-key').value;
+            const data = await postAPI('vigenere', { action, message: msg, cle });
+            if (data.error) {
+                alert(data.error);
+            } else {
+                document.getElementById('vig-res').innerText = data.result;
+            }
+        }
+
+        // --- CASSEUR ---
+        function toggleCasseurMode() {
+            const mode = document.getElementById('casseur-mode').value;
+            document.getElementById('group-casseur-l').style.display = (mode === 'longueur_connue') ? 'flex' : 'none';
+        }
+
+        async function lancerCasseur() {
+            const mode = document.getElementById('casseur-mode').value;
+            const L = document.getElementById('casseur-l').value;
+            const texte = document.getElementById('casseur-texte').value;
+            
+            document.getElementById('casseur-status').innerText = "Analyse en cours...";
+            const data = await postAPI('casseur', { mode, L, texte });
+            document.getElementById('casseur-status').innerText = "Terminé";
+            
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById('casseur-cle-res').innerText = data.flag;
+            document.getElementById('casseur-dec-res').innerText = data.texte_dechiffre.substring(0, 350) + "...";
+
+            if (mode === 'longueur_inconnue' && data.rapport) {
+                document.getElementById('casseur-table-wrapper').style.display = 'block';
+                const tbody = document.querySelector('#table-casseur-scores tbody');
+                tbody.innerHTML = '';
+                for (let l in data.rapport) {
+                    const row = data.rapport[l];
+                    const tr = document.createElement('tr');
+                    if (parseInt(l) === data.longueur_retenue) tr.classList.add('highlight');
+                    tr.innerHTML = `
+                        <td>L = ${l}</td>
+                        <td>${row.cle}</td>
+                        <td>${row.score}%</td>
+                        <td>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: ${Math.min(row.score * 3, 100)}%;"></div>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            } else {
+                document.getElementById('casseur-table-wrapper').style.display = 'none';
+            }
+        }
+
+        // --- RESOLUTION DES CHALLENGES ---
+        async function resoudreTousChallenges() {
+            const btn = document.getElementById('btn-resolve-all');
+            btn.innerText = "⏳ Calcul en direct...";
+            const data = await postAPI('solve_challenges', {});
+            btn.innerText = "⚡ Re-Calculer";
+
+            if (!data) return;
+
+            // TP1
+            document.getElementById('c3-res').innerText = "Grille inversée -> " + data.tp1.etape_transposition;
+            document.getElementById('c2-res').innerText = "Substitution inversée -> " + data.tp1.etape_substitution;
+            document.getElementById('c1-res').innerText = `Décalage k=${data.tp1.cle_k} -> ${data.tp1.texte_clair}`;
+            document.getElementById('flag-tp1').innerText = data.tp1.flag;
+
+            // TP2 E1
+            document.getElementById('flag-tp2-e1').innerText = data.tp2_etape1.flag;
+
+            // TP2 E2
+            document.getElementById('flag-tp2-e2').innerText = data.tp2_etape2.flag;
+            document.getElementById('c2-preview').innerText = "Extrait déchiffré : " + data.tp2_etape2.apercu;
+
+            // TP2 Bonus
+            document.getElementById('flag-tp2-bonus').innerText = data.tp2_bonus.flag;
+            document.getElementById('bonus-preview').innerText = "Extrait déchiffré : " + data.tp2_bonus.apercu;
+
+            showToast("Tous les challenges ont été résolus avec succès !");
+        }
+
+        // Auto-run resolution on first load
+        window.addEventListener('DOMContentLoaded', () => {
+            resoudreTousChallenges();
+        });
+    </script>
+</body>
+</html>
