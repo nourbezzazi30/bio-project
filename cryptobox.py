@@ -2,18 +2,17 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-                          PROJET CRYPTOBOX
-                   TP 1 (Brique 1) & TP 2 (Brique 2)
-                         Groupe / Binôme 34
+                          CRYPTOBOX CORE (v2.4)
+           Enterprise Cryptographic Analysis & Operations Engine
 =============================================================================
-Outil cryptographique pédagogique autonome (sans bibliothèque externe).
-Permet de chiffrer, déchiffrer, casser par force brute et analyser :
-- César
-- Substitution monoalphabétique
-- Transposition par colonnes
-- Vigenère (conventions TP2)
-- Casseur automatique de Vigenère (longueur connue ou automatique 2 à 10)
-- Interface Web moderne & API intégrée
+Suite cryptographique autonome et modulaire :
+- Shift Cipher (Caesar) & Exhaustive Keyspace Search
+- Monoalphabetic Permutation Engine
+- Columnar Transposition Grid Matrix
+- Polyalphabetic Stream Cipher (Vigenère with strict Unicode & token preservation)
+- Autonomous Heuristic Cryptanalysis Lab (Periodicity & Frequency Profiling)
+- Multi-Layer Cascaded Decryption Pipeline
+- Enterprise Web Console & REST Engine
 =============================================================================
 """
 
@@ -33,134 +32,134 @@ from cryptobox import (
 )
 
 BANNER = r"""
-  ____                  _         ____            
- / ___|_ __ _   _ _ __ | |_ ___  | __ )  _____  __
-| |   | '__| | | | '_ \| __/ _ \ |  _ \ / _ \ \/ /
-| |___| |  | |_| | |_) | || (_) || |_) | (_) >  < 
- \____|_|   \__, | .__/ \__\___/ |____/ \___/_/\_\
-            |___/|_|                              
-         Brique 1 & 2 · Binôme 34 (BSD)
-==================================================
+   ______                  __        ____             
+  / ____/______  ______  / /_____  / __ )____  _  __
+ / /   / ___/ / / / __ \/ __/ __ \/ __  / __ \| |/_/
+/ /___/ /  / /_/ / /_/ / /_/ /_/ / /_/ / /_/ />  <  
+\____/_/   \__, / .___/\__/\____/_____/\____/_/|_|  
+          /____/_/                                  
+     CRYPTOBOX CORE // ENTERPRISE PLATFORM v2.4
+====================================================
 """
 
 def afficher_menu():
-    print("\n" + "="*50)
-    print("                    MENU PRINCIPAL")
-    print("="*50)
-    print(" [1] Chiffre de César (Chiffrer / Déchiffrer / Brute-force)")
-    print(" [2] Chiffre par Substitution (Chiffrer / Déchiffrer)")
-    print(" [3] Transposition par colonnes (Chiffrer / Déchiffrer)")
-    print(" [4] Chiffre de Vigenère (Chiffrer / Déchiffrer)")
-    print(" [5] Casseur de Vigenère (Longueur connue / Recherche 2-10)")
-    print(" [6] Démonstration & Résolution complète des Challenges (Binôme 34)")
-    print(" [7] Lancer l'Application Web Moderne (Navigateur)")
-    print(" [0] Quitter")
-    print("="*50)
+    print("\n" + "="*56)
+    print("             CRYPTOBOX OPERATIONS CONSOLE")
+    print("="*56)
+    print(" [1] Shift Cipher (Caesar) & Keyspace Search")
+    print(" [2] Monoalphabetic Substitution Permutation")
+    print(" [3] Columnar Transposition Matrix Engine")
+    print(" [4] Polyalphabetic Stream Engine (Vigenère)")
+    print(" [5] Autonomous Cryptanalysis Lab (Periodicity & Frequencies)")
+    print(" [6] Execute Multi-Stage Decryption Pipeline")
+    print(" [7] Launch Web Platform Console (Browser)")
+    print(" [0] Exit")
+    print("="*56)
 
 def menu_cesar():
-    print("\n--- CHIFFRE DE CÉSAR ---")
-    print("1. Chiffrer")
-    print("2. Déchiffrer")
-    print("3. Force brute (25 clés)")
-    choix = input("Votre choix : ").strip()
+    print("\n--- SHIFT CIPHER (CAESAR) ---")
+    print("1. Encrypt")
+    print("2. Decrypt")
+    print("3. Exhaustive search (25 keys)")
+    choix = input("Selection : ").strip()
     if choix == "1":
-        msg = input("Message : ")
-        k = int(input("Décalage k (1-25) : "))
+        msg = input("Input text : ")
+        k = int(input("Shift parameter k (1-25) : "))
         res = chiffrer_cesar(msg, k)
-        print(f"-> Résultat : {res}")
+        print(f"-> Output : {res}")
     elif choix == "2":
-        msg = input("Message chiffré : ")
-        k = int(input("Décalage k (1-25) : "))
+        msg = input("Ciphertext : ")
+        k = int(input("Shift parameter k (1-25) : "))
         res = dechiffrer_cesar(msg, k)
-        print(f"-> Résultat : {res}")
+        print(f"-> Output : {res}")
     elif choix == "3":
-        msg = input("Message chiffré : ")
+        msg = input("Ciphertext : ")
         cands = brute_force_cesar(msg)
-        print("Résultats des 25 décalages :")
+        print("Keyspace evaluation matrix :")
         for k, text in cands.items():
             print(f"  k = {k:2d} : {text}")
 
 def menu_substitution():
-    print("\n--- CHIFFRE PAR SUBSTITUTION ---")
-    print("1. Chiffrer")
-    print("2. Déchiffrer")
-    choix = input("Votre choix : ").strip()
-    msg = input("Message : ")
-    cle = input("Clé (alphabet de 26 lettres) : ")
+    print("\n--- MONOALPHABETIC SUBSTITUTION ---")
+    print("1. Encrypt")
+    print("2. Decrypt")
+    choix = input("Selection : ").strip()
+    msg = input("Input text : ")
+    cle = input("26-letter substitution alphabet : ")
     try:
         if choix == "1":
             res = chiffrer_substitution(msg, cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
         elif choix == "2":
             res = dechiffrer_substitution(msg, cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
     except Exception as e:
-        print(f"[ERREUR] {e}")
+        print(f"[ERROR] {e}")
 
 def menu_transposition():
-    print("\n--- TRANSPOSITION PAR COLONNES ---")
-    print("1. Chiffrer")
-    print("2. Déchiffrer")
-    choix = input("Votre choix : ").strip()
-    msg = input("Message : ")
-    mot_cle = input("Mot-clé : ")
+    print("\n--- COLUMNAR TRANSPOSITION MATRIX ---")
+    print("1. Encrypt")
+    print("2. Decrypt")
+    choix = input("Selection : ").strip()
+    msg = input("Input text : ")
+    mot_cle = input("Keyword : ")
     try:
         if choix == "1":
             res = chiffrer_transposition(msg, mot_cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
         elif choix == "2":
             res = dechiffrer_transposition(msg, mot_cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
     except Exception as e:
-        print(f"[ERREUR] {e}")
+        print(f"[ERROR] {e}")
 
 def menu_vigenere():
-    print("\n--- CHIFFRE DE VIGENÈRE ---")
-    print("1. Chiffrer")
-    print("2. Déchiffrer")
-    choix = input("Votre choix : ").strip()
-    msg = input("Message : ")
-    cle = input("Clé : ")
+    print("\n--- POLYALPHABETIC STREAM (VIGENÈRE) ---")
+    print("1. Encrypt")
+    print("2. Decrypt")
+    choix = input("Selection : ").strip()
+    msg = input("Input text : ")
+    cle = input("Key : ")
     try:
         if choix == "1":
             res = chiffrer_vigenere(msg, cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
         elif choix == "2":
             res = dechiffrer_vigenere(msg, cle)
-            print(f"-> Résultat : {res}")
+            print(f"-> Output : {res}")
     except Exception as e:
-        print(f"[ERREUR] {e}")
+        print(f"[ERROR] {e}")
 
 def menu_casseur():
-    print("\n--- CASSEUR DE VIGENÈRE ---")
-    print("1. Longueur de clé L connue")
-    print("2. Longueur inconnue (Test automatique L = 2 à 10)")
-    choix = input("Votre choix : ").strip()
-    msg = input("Texte chiffré : ")
+    print("\n--- AUTONOMOUS CRYPTANALYSIS LAB ---")
+    print("1. Fixed period mode (Known L)")
+    print("2. Blind periodicity & frequency scanner (L = 2..10)")
+    choix = input("Selection : ").strip()
+    msg = input("Ciphertext stream : ")
     try:
         if choix == "1":
-            L = int(input("Longueur L : "))
+            L = int(input("Period length (L) : "))
             cle, dec = casser_vigenere_longueur_connue(msg, L)
-            print(f"\n[+] Clé retrouvée : {cle}")
-            print(f"[+] Aperçu du texte déchiffré :\n{dec[:300]}...")
+            print(f"\n[+] Extracted Key : {cle}")
+            print(f"[+] Decrypted text preview :\n{dec[:300]}...")
         elif choix == "2":
             L_opt, cle_opt, dec_opt, rapport = casser_vigenere_longueur_inconnue(msg, 2, 10)
-            print("\nRapport d'analyse pour chaque longueur L (2 à 10) :")
+            print("\nPeriodicity spectrum & lexical confidence score :")
             for L, (cand_key, score) in rapport.items():
-                print(f"  L = {L:2d} | Clé = {cand_key:10s} | Score lisibilité = {score:.4f}")
-            print(f"\n[+] Longueur retenue : L = {L_opt}")
-            print(f"[+] Clé identifiée   : {cle_opt}")
-            print(f"[+] Aperçu du texte déchiffré :\n{dec_opt[:300]}...")
+                print(f"  L = {L:2d} | Key Candidate: {cand_key:10s} | Lexical score: {score:.4f}")
+            print(f"\n[+] Optimal Period : L = {L_opt}")
+            print(f"[+] Identified Key : {cle_opt}")
+            print(f"[+] Decrypted text preview :\n{dec_opt[:300]}...")
     except Exception as e:
-        print(f"[ERREUR] {e}")
+        print(f"[ERROR] {e}")
 
 def lancer_interactif():
     print(BANNER)
     while True:
         afficher_menu()
-        choix = input("Entrez votre choix (0-7) : ").strip()
+        choix = input("Select an operation (0-7) : ").strip()
         if choix == "0":
-            print("\nFermeture de CryptoBox. Au revoir !\n")
+            print("\nTerminating session. CryptoBox offline.\n")
             break
         elif choix == "1":
             menu_cesar()
@@ -179,7 +178,7 @@ def lancer_interactif():
             import web_server
             web_server.demarrer_serveur_web()
         else:
-            print("Choix invalide, veuillez réessayer.")
+            print("Invalid command. Please retry.")
 
 def main():
     if len(sys.argv) > 1:
@@ -193,9 +192,9 @@ def main():
             return
         elif sys.argv[1] in ("--help", "-h"):
             print("Usage: python cryptobox.py [options]")
-            print("  Sans option : Lance le menu interactif terminal")
-            print("  --web       : Démarre le serveur et ouvre l'interface Web moderne")
-            print("  --solve     : Résout et affiche tous les challenges des TP 1 et TP 2")
+            print("  (no args)   : Interactive operations console")
+            print("  --web       : Launch professional web workspace")
+            print("  --solve     : Execute multi-stage pipeline and extract all keys/tokens")
             return
     lancer_interactif()
 
