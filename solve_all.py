@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-                          CRYPTOBOX CORE (v2.4)
-            Automated Cryptographic Pipeline & Intercept Extraction
+                        CRYPTOBOX PLATFORM // v2.5
+                     MAKHLOUFI & BEZZAZI — M2 BIOINFO
 =============================================================================
 Automated extraction script resolving all targeted cryptographic intercepts
 and cascaded cipher pipelines.
@@ -26,7 +26,8 @@ TEXTE_BONUS_TP2 = """EGSTETT GTU XYIILHH, NJI EXMHTU TDX IOQUKJ BIARV DTIHIY A G
 
 def resoudre_tout():
     print("="*74)
-    print("        CRYPTOBOX CORE // AUTOMATED DECRYPTION & AUDIT ENGINE")
+    print("      MAKHLOUFI & BEZZAZI // MASTER 2 BIOINFORMATIQUE (CRYPTOBOX)")
+    print("           AUTOMATED DECRYPTION & AUDIT ENGINE [v2.5]")
     print("="*74)
     
     # -------------------------------------------------------------

@@ -2,17 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-                          CRYPTOBOX CORE (v2.4)
-           Enterprise Cryptographic Analysis & Operations Engine
+                        CRYPTOBOX PLATFORM // v2.5
+                     MAKHLOUFI & BEZZAZI — M2 BIOINFO
 =============================================================================
-Suite cryptographique autonome et modulaire :
-- Shift Cipher (Caesar) & Exhaustive Keyspace Search
-- Monoalphabetic Permutation Engine
-- Columnar Transposition Grid Matrix
-- Polyalphabetic Stream Cipher (Vigenère with strict Unicode & token preservation)
-- Autonomous Heuristic Cryptanalysis Lab (Periodicity & Frequency Profiling)
-- Multi-Layer Cascaded Decryption Pipeline
-- Enterprise Web Console & REST Engine
+Projet Cryptographie & Sécurité — Master 2 Bioinformatique
+Auteurs : MAKHLOUFI & BEZZAZI
+Architecture modulaire et extensible (conçue pour l'ajout continu de modules).
 =============================================================================
 """
 
@@ -38,23 +33,25 @@ BANNER = r"""
 / /___/ /  / /_/ / /_/ / /_/ /_/ / /_/ / /_/ />  <  
 \____/_/   \__, / .___/\__/\____/_____/\____/_/|_|  
           /____/_/                                  
-     CRYPTOBOX CORE // ENTERPRISE PLATFORM v2.4
-====================================================
+============================================================
+ MAKHLOUFI & BEZZAZI // MASTER 2 BIOINFORMATIQUE (v2.5)
+ Plateforme Cryptographique Évolutive Multi-Séances
+============================================================
 """
 
 def afficher_menu():
-    print("\n" + "="*56)
-    print("             CRYPTOBOX OPERATIONS CONSOLE")
-    print("="*56)
-    print(" [1] Shift Cipher (Caesar) & Keyspace Search")
-    print(" [2] Monoalphabetic Substitution Permutation")
+    print("\n" + "="*62)
+    print("      MAKHLOUFI & BEZZAZI // CRYPTOBOX OPERATIONS CONSOLE")
+    print("="*62)
+    print(" [1] Shift Cipher (Caesar) & Exhaustive Keyspace Search")
+    print(" [2] Monoalphabetic Substitution Permutation Engine")
     print(" [3] Columnar Transposition Matrix Engine")
     print(" [4] Polyalphabetic Stream Engine (Vigenère)")
-    print(" [5] Autonomous Cryptanalysis Lab (Periodicity & Frequencies)")
-    print(" [6] Execute Multi-Stage Decryption Pipeline")
+    print(" [5] Autonomous Cryptanalysis Lab (Frequencies & Periodicity)")
+    print(" [6] Execute Multi-Stage Decryption Pipeline & Intercept Extraction")
     print(" [7] Launch Web Platform Console (Browser)")
     print(" [0] Exit")
-    print("="*56)
+    print("="*62)
 
 def menu_cesar():
     print("\n--- SHIFT CIPHER (CAESAR) ---")
@@ -159,7 +156,7 @@ def lancer_interactif():
         afficher_menu()
         choix = input("Select an operation (0-7) : ").strip()
         if choix == "0":
-            print("\nTerminating session. CryptoBox offline.\n")
+            print("\nTerminating session. Makhloufi & Bezzazi CryptoBox offline.\n")
             break
         elif choix == "1":
             menu_cesar()
@@ -193,7 +190,7 @@ def main():
         elif sys.argv[1] in ("--help", "-h"):
             print("Usage: python cryptobox.py [options]")
             print("  (no args)   : Interactive operations console")
-            print("  --web       : Launch professional web workspace")
+            print("  --web       : Launch Makhloufi & Bezzazi web platform")
             print("  --solve     : Execute multi-stage pipeline and extract all keys/tokens")
             return
     lancer_interactif()

@@ -1,17 +1,20 @@
-# CryptoBox Core // Cryptographic Operations & Cryptanalysis Platform
+# CryptoBox Core // Makhloufi & Bezzazi (M2 Bioinformatique)
 
-> **Enterprise Cryptographic Suite (v2.4)**  
-> Autonomous, dependency-free cryptosystem suite and automated cryptanalysis engine implementing classical and cascaded multi-layer primitives, frequency distribution profiling, and blind periodicity estimation.
+> **Plateforme Cryptographique Évolutive Multi-Séances (v2.5)**  
+> **Auteurs :** MAKHLOUFI & BEZZAZI  
+> **Formation :** Master 2 Bioinformatique (M2 BIOINFO)  
+> Plateforme autonome et modulaire conçue pour accueillir les modules cryptographiques et bioinformatiques de façon continue semaine après semaine.
 
 ---
 
-## 🏛️ System Overview
+## 🏛️ Présentation du Projet & Architecture Évolutive
 
-**CryptoBox Core** is an enterprise-grade cryptographic analysis engine designed to inspect, execute, and break classical cryptosystems through rigorous mathematical and statistical methods. It requires zero third-party packages, running strictly on the Python standard runtime (`unicodedata`, `collections`, `sys`, `unittest`, `http.server`).
-
-The platform provides dual operational interfaces:
-1. **Interactive Web Operations Console** (`localhost:8000`): A high-density dark operational workstation featuring live pipeline tracing, period resonance spectrum visualizations, and real-time execution telemetry.
-2. **CLI Operations Console**: A command-line terminal environment for batch processing, automated scripting, and regression testing.
+Cette plateforme a été pensée dès sa conception avec une **architecture modulaire et extensible** :
+* **Découplage strict des modules** : Chaque nouvel algorithme ou protocole ajouté chaque semaine s'intègre comme une brique indépendante dans le package `cryptobox/`.
+* **Double interface synchronisée** :
+  1. **Interface Web Cyberpunk / SOC High-Tech** (`web/index.html`) : Interface visuelle en temps réel (réactive à la frappe, 0 ms de latence, zéro dépendance externe).
+  2. **Console CLI Opérationnelle** (`cryptobox.py`) : Interface terminal scriptable pour les démonstrations en ligne de commande.
+* **Moteur d'API REST local** (`web_server.py`) : Prêt à router automatiquement les futures fonctionnalités.
 
 ---
 
