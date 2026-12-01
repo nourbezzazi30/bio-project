@@ -104,5 +104,22 @@ class TestCryptoBox(unittest.TestCase):
         self.assertEqual(meilleure_cle, "PCFQEGAD")
         self.assertTrue(dec.startswith("PENDANT DES SIECLES, LES ARMEES ONT CONFIE LEURS ORDRES A DES MESSAGERS."))
 
+    def test_vigenere_ligatures_oe_ae(self):
+        # La ligature œ doit être transformée en OE pour ne pas fausser le décalage de la clé
+        enc = chiffrer_vigenere("Le cœur à l'école, 14h!", "CLE")
+        self.assertEqual(enc, "NP GQPYT L P'GNSNP, 14L!")
+        dec = dechiffrer_vigenere(enc, "CLE")
+        self.assertEqual(dec, "LE COEUR A L'ECOLE, 14H!")
+
+    def test_casseur_longueur_inconnue_evite_faux_L4(self):
+        # Sur un texte chiffré avec une clé de 8 lettres (même avec préfixes proches),
+        # le programme ne doit pas choisir L=4 mais bien L=8.
+        _, texte_clair = casser_vigenere_longueur_connue(TEXTE_BONUS_TP2, 8)
+        for cle_8 in ("ABCDEFGH", "BONJOURA", "CRYPTOBX", "ABCDABCE"):
+            chiffre = chiffrer_vigenere(texte_clair, cle_8)
+            L_trouve, cle_trouvee, _, _ = casser_vigenere_longueur_inconnue(chiffre, 2, 10)
+            self.assertEqual(L_trouve, 8, f"L={L_trouve} choisi à tort au lieu de 8 pour {cle_8}")
+            self.assertEqual(cle_trouvee, cle_8)
+
 if __name__ == '__main__':
     unittest.main()

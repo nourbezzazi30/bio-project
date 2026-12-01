@@ -1,132 +1,134 @@
-# CryptoBox Core // Makhloufi & Bezzazi (M2 Bioinformatique)
+# CryptoBox — Makhloufi & Bezzazi (Master 2 Bioinformatique)
 
-> **Plateforme Cryptographique Évolutive Multi-Séances (v2.5)**  
-> **Auteurs :** MAKHLOUFI & BEZZAZI  
-> **Formation :** Master 2 Bioinformatique (M2 BIOINFO)  
-> Plateforme autonome et modulaire conçue pour accueillir les modules cryptographiques et bioinformatiques de façon continue semaine après semaine.
+Outil de chiffrement, déchiffrement et cryptanalyse développé à la main en **Python 3** (sans aucune bibliothèque de cryptographie externe), accompagné d'une interface Web interactive et d'un menu en ligne de commande.
 
 ---
 
-## 🏛️ Présentation du Projet & Architecture Évolutive
+## Comment lancer l'outil
 
-Cette plateforme a été pensée dès sa conception avec une **architecture modulaire et extensible** :
-* **Découplage strict des modules** : Chaque nouvel algorithme ou protocole ajouté chaque semaine s'intègre comme une brique indépendante dans le package `cryptobox/`.
-* **Double interface synchronisée** :
-  1. **Interface Web Cyberpunk / SOC High-Tech** (`web/index.html`) : Interface visuelle en temps réel (réactive à la frappe, 0 ms de latence, zéro dépendance externe).
-  2. **Console CLI Opérationnelle** (`cryptobox.py`) : Interface terminal scriptable pour les démonstrations en ligne de commande.
-* **Moteur d'API REST local** (`web_server.py`) : Prêt à router automatiquement les futures fonctionnalités.
-
----
-
-## ⚙️ Architecture & Repository Structure
-
-```text
-BIOMETRIE/
-├── cryptobox/                  # Core Cryptographic Library
-│   ├── __init__.py             # Package exports & public API
-│   ├── cesar.py                # Shift cipher & exhaustive keyspace exhaustion
-│   ├── substitution.py         # Bijective monoalphabetic permutation mapping
-│   ├── transposition.py        # Columnar grid transposition & rectangular matrix
-│   ├── vigenere.py             # Polyalphabetic stream with Unicode NFKD & delimiter preservation
-│   ├── casseur.py              # Statistical frequency resonance & spectral periodicity scanner
-│   └── utils.py                # Canonical Unicode decomposition and token sanitization
-├── web/                        # High-Density Web Console
-│   └── index.html              # Monochromatic workstation UI (HTML5, CSS3, ES6)
-├── web_server.py               # Embedded REST engine & local HTTP microservice
-├── cryptobox.py                # Primary operations CLI & web console launcher
-├── solve_all.py                # Automated multi-case extraction & telemetry script
-├── test_cryptobox.py           # Automated test vectors and regression suite
-└── README.md                   # Technical system documentation
-```
-
----
-
-## 🚀 Deployment & Operations
-
-### 1. Launching the Web Operations Console (Recommended)
+### 1. Interface Web (recommandée)
 ```bash
 python cryptobox.py --web
-# or directly:
+# ou directement :
 python web_server.py
 ```
-*Initializes the local HTTP server on port 8000 and automatically opens the browser console.*
+Le serveur local démarre sur `http://localhost:8000` et ouvre automatiquement votre navigateur. Il est également possible d'ouvrir directement le fichier `web/index.html` dans un navigateur.
 
-### 2. Launching the CLI Operations Console
+### 2. Menu en ligne de commande
 ```bash
 python cryptobox.py
 ```
+Permet d'utiliser chaque chiffrement, la force brute César, le casseur de Vigenère et le pipeline de déchiffrement directement depuis le terminal.
 
-### 3. Automated Decryption Pipeline & Token Extraction
-To execute all cascaded pipeline stages and extract all active tokens:
+### 3. Résolution directe des messages et tests
 ```bash
 python solve_all.py
-# or via flag:
-python cryptobox.py --solve
-```
-
-### 4. Regression & Test Vector Validation
-```bash
 python -m unittest test_cryptobox.py -v
 ```
 
 ---
 
-## 🔬 Core Algorithms & Specifications
+## Captures d'écran
 
-### 1. Shift Cipher (Caesar) & Exhaustive Keyspace Search
-- **Mathematical Specification**:
-  $$C_i = (M_i + k) \pmod{26}$$
-  $$M_i = (C_i - k) \pmod{26}$$
-  where $A=0, \dots, Z=25$.
-- **Exhaustive Derivation**: Iterates across the complete shift space $k \in [1, 25]$.
+### Accueil de la plateforme Web
+![Accueil CryptoBox](screenshots/01_accueil.png)
 
-### 2. Monoalphabetic Substitution Permutation
-- **Specification**: A bijective permutation map $\sigma: \Sigma \to \Sigma$ defined over $|\Sigma| = 26$.
-- **Inversion**: Constructs reciprocal mapping $\sigma^{-1}$ ensuring strict injectivity and surjectivity.
+### Déchiffrement en chaîne (Transposition, Substitution, César)
+![Pipeline de déchiffrement](screenshots/02_pipeline.png)
 
-### 3. Columnar Transposition Matrix
-- **Matrix Formulation**: Plaintext $M$ is written horizontally across a matrix of width $K = |\text{key}|$. Trailing voids are padded with standard delimiter character `'X'`.
-- **Column Order**: Columns are read vertically according to the lexicographic permutation order of the keyword characters (stable sorting preserves left-to-right precedence for identical characters).
-- **Matrix Inversion**: Dimensions $R = N / K$ are computed from ciphertext length $N$. Blocks of length $R$ are mapped back to their canonical column indices, and the grid is read horizontally.
+### Casseur automatique de Vigenère (détection des fréquences et de la longueur)
+![Casseur de Vigenère](screenshots/03_casseur_vigenere.png)
 
-### 4. Polyalphabetic Stream Cipher (Vigenère)
-- **Token Preservation**: Spaces, punctuation marks, digits, and control characters remain untouched.
-- **Selective Vector Shift**: Key pointer advances strictly upon encountering alphabetic characters.
-- **Unicode Normalization**: Accented graphemes are normalized through Unicode Canonical Decomposition (NFKD) and mapped to basic Latin characters before processing.
-
-### 5. Autonomous Cryptanalysis & Heuristics
-- **Statistical Frequency Resonance**: Given period $L$, the ciphertext stream is partitioned into $L$ decoupled sub-streams. For each sub-stream $j$, the argmax frequency character $C_{\max}$ is mapped to the standard language frequency peak `'E'` ($17.1\%$):
-  $$k_j = (C_{\max} - 'E') \pmod{26}$$
-- **Spectral Periodicity Scanner ($L \in [2, 10]$)**: For unknown periods, the engine scans $L \in [2, 10]$ and evaluates each candidate plaintext against a French linguistic vocabulary profile ($\approx 30$ high-frequency grammatical markers). The optimal period is defined as the minimal $L$ producing a linguistic resonance score above the acceptance threshold ($> 8\%$).
+### Simulateur interactif des 4 chiffrements
+![Simulateur CryptoBox](screenshots/04_workbench.png)
 
 ---
 
-## 🎯 Case Analysis & Token Extraction
+## Comment fonctionnent les algorithmes
 
-| Case Identifier | Scenario Description | Parameters / Cryptosystem | Plaintext / State | Extracted Token |
-| :--- | :--- | :--- | :--- | :--- |
-| **Case Intercept 01** | Multi-Layer Cascaded Intercept | Transposition (`PLUIE`) &rarr; Substitution (`QVPO...`) &rarr; Shift ($k=10$) | `VAGABONDKK` | **`BSD{VAGABOND}`** |
-| **Case Intercept 02** | Polyalphabetic Stream Decryption | Vigenère (Known Key: `SFMYUHWKCP`) | `SVOZHZJV` | **`BSD{SVOZHZJV}`** |
-| **Case Intercept 03** | Autonomous Frequency Key Recovery | Known Period $L=6$ &rarr; Frequency argmax | Plaintext French Text | **`BSD{TAPGNW}`** |
-| **Case Intercept 04** | Blind Periodicity Spectral Recovery | Unknown Period &rarr; Optimal Resonance $L=8$ | Plaintext French Text | **`BSD{PCFQEGAD}`** |
+### 1. Chiffre de César et force brute
+Chaque lettre est convertie en un nombre entre `0` et `25` (`A = 0`, `B = 1`, ..., `Z = 25`), sur un texte composé uniquement de majuscules `A` à `Z` sans espaces ni accents :
+- **Chiffrement** : $C = (M + k) \pmod{26}$
+- **Déchiffrement** : $M = (C - k) \pmod{26}$
+- **Force brute** : le programme teste les 25 décalages possibles ($k = 1$ à $25$) et affiche tous les résultats pour identifier le texte lisible.
+
+### 2. Chiffre par substitution
+La clé est un alphabet mélangé de 26 lettres distinctes. `A` est remplacé par la 1re lettre de la clé, `B` par la 2e, et ainsi de suite. Pour déchiffrer, on applique la correspondance inverse.
+
+### 3. Transposition par colonnes
+1. On écrit le message ligne par ligne sous le mot-clé choisi (si la dernière ligne est incomplète, on la complète avec des `X`).
+2. On classe les colonnes selon l'ordre alphabétique des lettres du mot-clé.
+3. On lit chaque colonne de haut en bas dans cet ordre pour former le message chiffré.
+Pour déchiffrer, on découpe le texte chiffré en autant de blocs que de lettres dans le mot-clé, on replace chaque colonne à sa position d'origine, puis on relit ligne par ligne.
 
 ---
 
-## 🧪 Verification Matrix & Regression Suite
+### 4. Chiffre de Vigenère
 
-All cryptosystems and extraction modules are verified through automated unit tests in `test_cryptobox.py`:
+#### Formule mathématique
+On associe chaque lettre à sa position dans l'alphabet (`A = 0`, `B = 1`, ..., `Z = 25`) :
+- **Chiffrement** :
+  $$C_i = (M_i + K_j) \pmod{26}$$
+- **Déchiffrement** :
+  $$M_i = (C_i - K_j) \pmod{26}$$
+
+où $M_i$ est le rang de la lettre du message clair, $K_j$ est le rang de la lettre courante de la clé (qui se répète en boucle sur la longueur de la clé), et $C_i$ est le rang de la lettre chiffrée.
+
+#### Règles appliquées sur le texte
+- Tout le message est converti en majuscules.
+- Les accents sont retirés (`é` devient `E`, `à` devient `A`) et les ligatures sont transformées (`œ` devient `OE`, `æ` devient `AE`) pour que chaque lettre soit bien chiffrée sans décaler la clé pour le reste du message.
+- Les espaces, chiffres et signes de ponctuation sont recopiés tels quels.
+- **La clé n'avance que sur les lettres** : sur un espace, une apostrophe, une virgule ou un chiffre, on ne consomme pas de lettre de la clé.
+
+---
+
+### 5. Casseur automatique de Vigenère
+
+#### Cas 1 : La longueur $L$ de la clé est connue
+1. On ne garde que les lettres `A` à `Z` du texte chiffré (on ignore les espaces, retours à la ligne et ponctuations).
+2. On découpe les lettres en $L$ colonnes : les lettres `1, 1+L, 1+2L...` vont dans la colonne 1, les lettres `2, 2+L, 2+2L...` dans la colonne 2, etc. Ainsi, toutes les lettres d'une même colonne ont été chiffrées avec la même lettre de clé (comme un simple César).
+3. En français, la lettre la plus fréquente est le `E`. Dans chaque colonne, on repère donc la lettre qui apparaît le plus souvent : c'est un `E` chiffré.
+4. On calcule le décalage :
+   $$\text{décalage} = (\text{lettre la plus fréquente} - E) \pmod{26}$$
+   Ce décalage donne directement le rang de la lettre de la clé (`0 = A`, `1 = B`, etc.).
+5. On assemble les $L$ lettres obtenues pour former la clé, puis on déchiffre le texte complet pour vérifier qu'il est lisible.
+
+#### Cas 2 : La longueur $L$ est inconnue ($L = 2$ à $10$)
+1. Pour chaque longueur possible $L$ de `2` à `10`, le programme utilise la méthode ci-dessus pour trouver une clé candidate et déchiffrer le texte.
+2. Pour savoir si le texte obtenu est du vrai français, il compte la proportion de mots français très courants (`LE`, `LA`, `LES`, `DE`, `DES`, `DU`, `UN`, `UNE`, `ET`, `EST`, `DANS`, `POUR`, etc.) parmi les mots du texte déchiffré.
+3. Un texte chiffré avec une clé de 8 lettres peut parfois produire quelques mots par hasard si on essaie $L = 4$ (autour de 10 % à 13 %). C'est pourquoi le programme exige un **seuil minimal de 18 % de mots courants**, et vérifie que le score atteint au moins **80 % du meilleur score observé**. Il choisit ensuite la plus petite longueur $L$ qui satisfait ces deux conditions.
+
+---
+
+## Structure du projet
+
 ```text
-test_cesar_exemple_sujet (test_cryptobox.TestCryptoBox) ... ok
-test_substitution_exemple_sujet (test_cryptobox.TestCryptoBox) ... ok
-test_tp1_challenge_binome_34 (test_cryptobox.TestCryptoBox) ... ok
-test_tp2_challenge_1_vigenere (test_cryptobox.TestCryptoBox) ... ok
-test_tp2_challenge_2_casseur (test_cryptobox.TestCryptoBox) ... ok
-test_tp2_challenge_3_bonus (test_cryptobox.TestCryptoBox) ... ok
-test_transposition_exemple_sujet (test_cryptobox.TestCryptoBox) ... ok
-test_vigenere_exemples_sujet (test_cryptobox.TestCryptoBox) ... ok
-
-----------------------------------------------------------------------
-Ran 8 tests in 0.019s
-
-OK
+BIOMETRIE/
+├── cryptobox/                  # Modules Python codés à la main
+│   ├── __init__.py
+│   ├── utils.py                # Retrait des accents, transformation œ -> OE, æ -> AE
+│   ├── cesar.py                # Chiffre de César et force brute (25 clés)
+│   ├── substitution.py         # Chiffre par substitution monoalphabétique
+│   ├── transposition.py        # Transposition par colonnes
+│   ├── vigenere.py             # Chiffrement et déchiffrement de Vigenère
+│   └── casseur.py              # Casseur automatique (L connu et L inconnu)
+├── web/
+│   └── index.html              # Interface Web interactive
+├── screenshots/                # Captures d'écran de l'application
+├── web_server.py               # Serveur HTTP local (bibliothèque standard Python)
+├── cryptobox.py                # Point d'entrée principal (terminal et lanceur Web)
+├── solve_all.py                # Script de résolution des challenges
+├── test_cryptobox.py           # Tests unitaires automatisés
+└── README.md                   # Documentation du projet
 ```
+
+---
+
+## Résultats obtenus (Groupe / Binôme 34)
+
+| Épreuve | Méthode / Paramètre | Résultat / Flag |
+| :--- | :--- | :--- |
+| **TP 1 · Message 3 couches** | Transposition `PLUIE` $\to$ Substitution $\to$ César ($k = 10$) | `BSD{VAGABOND}` |
+| **TP 2 · Challenge 1 (Vigenère)** | Déchiffrement avec clé `SFMYUHWKCP` | `BSD{SVOZHZJV}` |
+| **TP 2 · Challenge 2 (Casseur)** | Analyse fréquentielle avec $L = 6$ | `BSD{TAPGNW}` |
+| **TP 2 · Bonus (L inconnue)** | Détection automatique ($L = 8$, 32,6 % de mots courants) | `PCFQEGAD` (`BSD{PCFQEGAD}`) |

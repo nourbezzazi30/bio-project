@@ -39,14 +39,17 @@
             background-color: var(--bg-void);
             color: var(--text-bright);
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow-x: clip;
             background-image: 
                 radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.12) 0%, transparent 60%),
                 radial-gradient(circle at 90% 40%, rgba(2, 132, 199, 0.15) 0%, transparent 50%),
                 linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-            background-attachment: fixed;
+        }
+
+        section {
+            scroll-margin-top: 84px;
         }
 
         /* SCI-FI HUD BRACKET FRAMES */
@@ -594,7 +597,7 @@
             color: var(--accent-cyan);
         }
 
-        /* FOOTER THREE CARDS (MATCHING IMAGE BOTTOM: 76%, BLIND SPOTS, ALERT FATIGUE) */
+        /* FOOTER THREE CARDS */
         .tri-cards {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -699,16 +702,16 @@
 
                 <div class="metrics-strip">
                     <div class="metric-item">
-                        <div class="metric-val">99.9%</div>
-                        <div class="metric-lbl">ACCURACY RESONANCE</div>
+                        <div class="metric-val" style="font-size: 1.15rem;">CÉSAR · SUBST. · TRANSP. · VIGENÈRE</div>
+                        <div class="metric-lbl">CHIFFREMENTS CLASSIQUES</div>
                     </div>
                     <div class="metric-item">
-                        <div class="metric-val">&lt; 1.8ms</div>
-                        <div class="metric-lbl">EXECUTION LATENCY</div>
+                        <div class="metric-val" style="font-size: 1.15rem;">FORCE BRUTE &amp; FRÉQUENCES</div>
+                        <div class="metric-lbl">CRYPTANALYSE AUTOMATIQUE</div>
                     </div>
                     <div class="metric-item">
-                        <div class="metric-val">26<sup>L</sup></div>
-                        <div class="metric-lbl">KEYSPACE CAPACITY</div>
+                        <div class="metric-val" style="font-size: 1.15rem;">PYTHON &amp; JS NATIF</div>
+                        <div class="metric-lbl">SANS BIBLIOTHÈQUE EXTERNE</div>
                     </div>
                 </div>
             </div>
@@ -778,7 +781,7 @@
                 <div class="hud-bracket pipeline-card">
                     <div class="card-stage-num">STAGE 01 // TRANSPOSITION</div>
                     <div class="card-stage-title">Columnar Matrix</div>
-                    <div class="card-stage-meta">Keyword: <strong style="color: var(--accent-cyan);">PLUIE</strong> (Width 5)</div>
+                    <div class="card-stage-meta" id="pipe-transp-meta">Keyword: <strong style="color: var(--accent-cyan);">PLUIE</strong> (Width 5)</div>
 
                     <div class="input-group">
                         <div class="input-label">Keyword</div>
@@ -814,7 +817,7 @@
                 <div class="hud-bracket pipeline-card">
                     <div class="card-stage-num">STAGE 03 // EXHAUSTION</div>
                     <div class="card-stage-title">Caesar Derivation</div>
-                    <div class="card-stage-meta">Exhaustive Keyspace: <strong style="color: var(--accent-cyan);">k = 10</strong></div>
+                    <div class="card-stage-meta" id="pipe-caesar-meta">Shift Parameter: <strong style="color: var(--accent-cyan);">k = 10</strong></div>
 
                     <div class="input-group">
                         <div class="input-label">Derived Shift Parameter k</div>
@@ -888,15 +891,15 @@
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN: FREQUENCY HUD & GAUGES (MATCHING TOP RIGHT CARD IN IMAGE) -->
+                <!-- RIGHT COLUMN: FREQUENCY HUD & GAUGES -->
                 <div class="hud-bracket" style="padding: 1.75rem; display: flex; flex-direction: column; gap: 1.25rem;">
                     <div class="hud-meter-box" style="border: none; padding: 0;">
                         <div>
-                            <div class="tech-tag">STATISTICAL RESONANCE</div>
-                            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff;" id="intel-derived-key">KEY: TAPGNW</div>
-                            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-cyan);" id="intel-token-badge">BSD{TAPGNW}</div>
+                            <div class="tech-tag">MOTS FRANÇAIS COURANTS (MESURÉ)</div>
+                            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff;" id="intel-derived-key">KEY: ---</div>
+                            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-cyan);" id="intel-token-badge">BSD{---}</div>
                         </div>
-                        <div class="circle-gauge" id="intel-gauge">98%</div>
+                        <div class="circle-gauge" id="intel-gauge">--</div>
                     </div>
 
                     <div style="border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
@@ -1031,11 +1034,15 @@
             <div class="tri-cards" style="margin-top: 1.5rem;">
                 <div class="hud-bracket tri-card">
                     <div class="tri-icon-circle">
-                        <span style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--accent-cyan);">76%</span>
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
                     </div>
-                    <div class="tri-title">HEURISTIC DEPTH</div>
+                    <div class="tri-title">ANALYSE FRÉQUENTIELLE</div>
                     <div class="tri-desc">
-                        Multi-ngram French linguistic frequency correlation ensures instant period convergence on noisy ciphertext streams.
+                        Découpage en L colonnes et détection de la lettre la plus fréquente correspondant au « E » en français, puis validation par mots courants.
                     </div>
                 </div>
 
@@ -1093,12 +1100,20 @@
             "PAR", "SON", "SA", "SES", "AVEC", "NE", "SE", "AU", "AUX"
         ]);
 
+        function replaceLigatures(str) {
+            return (str || "")
+                .replace(/œ/g, 'oe')
+                .replace(/Œ/g, 'OE')
+                .replace(/æ/g, 'ae')
+                .replace(/Æ/g, 'AE');
+        }
+
         function cleanAlpha(str) {
-            return (str || "").normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+            return replaceLigatures(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
         }
 
         function formatVigenereText(str) {
-            return (str || "").normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            return replaceLigatures(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
         }
 
         // --- CESAR ---
@@ -1241,15 +1256,17 @@
         }
 
         function crackVigenereBlind(ciphertext, minL = 2, maxL = 10) {
+            const SEUIL_LISIBILITE = 0.18;
+            const RATIO_MEILLEUR_SCORE = 0.80;
             const spectrum = {};
+            const trials = [];
             let bestL = minL, bestKey = "", bestScore = -1, bestText = "";
-            const accepted = [];
 
             for (let L = minL; L <= maxL; L++) {
                 const res = crackVigenereFixed(ciphertext, L);
                 const score = scoreFrenchLexical(res.plaintext);
                 spectrum[L] = { key: res.key, score: (score * 100).toFixed(1) };
-                if (score > 0.08) accepted.push({ L, key: res.key, text: res.plaintext, score });
+                trials.push({ L, key: res.key, text: res.plaintext, score });
                 if (score > bestScore) {
                     bestScore = score;
                     bestL = L;
@@ -1257,6 +1274,9 @@
                     bestText = res.plaintext;
                 }
             }
+
+            const effectiveThreshold = Math.max(SEUIL_LISIBILITE, RATIO_MEILLEUR_SCORE * bestScore);
+            const accepted = trials.filter(item => item.score >= effectiveThreshold);
             if (accepted.length > 0) {
                 accepted.sort((a, b) => a.L - b.L);
                 return { L: accepted[0].L, key: accepted[0].key, plaintext: accepted[0].text, spectrum };
@@ -1291,14 +1311,17 @@
             const input = document.getElementById('pipe-input').value;
             const transpKey = document.getElementById('pipe-transp-key').value;
             const subKey = document.getElementById('pipe-sub-key').value;
-            const caesarK = parseInt(document.getElementById('pipe-caesar-k').value) || 10;
+            const caesarK = parseInt(document.getElementById('pipe-caesar-k').value) || 0;
+
+            const kwClean = cleanAlpha(transpKey);
+            document.getElementById('pipe-transp-meta').innerHTML = `Keyword: <strong style="color: var(--accent-cyan);">${kwClean || '---'}</strong> (Width ${kwClean.length})`;
+            document.getElementById('pipe-caesar-meta').innerHTML = `Shift Parameter: <strong style="color: var(--accent-cyan);">k = ${caesarK}</strong>`;
 
             // Stage 1: Invert Transposition
             const s1 = transpDec(input, transpKey);
             document.getElementById('pipe-stage1-out').value = s1;
 
             // Render matrix grid preview
-            const kwClean = cleanAlpha(transpKey);
             if (kwClean.length > 0 && s1.length % kwClean.length === 0) {
                 const numCols = kwClean.length;
                 const numRows = s1.length / numCols;
@@ -1370,19 +1393,21 @@
                 return;
             }
 
-            let resultKey = "", resultPlain = "", spectrumData = null;
+            let resultKey = "", resultPlain = "", spectrumData = null, activePeriod = fixedL;
 
             if (mode === 'fixed') {
                 const res = crackVigenereFixed(text, fixedL);
                 resultKey = res.key;
                 resultPlain = res.plaintext;
+                activePeriod = fixedL;
                 document.getElementById('intel-spectrum-box').style.display = 'none';
-                document.getElementById('intel-gauge').innerText = "98%";
+                document.getElementById('intel-gauge').innerText = `${(scoreFrenchLexical(resultPlain) * 100).toFixed(1)}%`;
             } else {
                 const res = crackVigenereBlind(text, 2, 10);
                 resultKey = res.key;
                 resultPlain = res.plaintext;
                 spectrumData = res.spectrum;
+                activePeriod = res.L;
                 document.getElementById('intel-spectrum-box').style.display = 'block';
                 document.getElementById('intel-gauge').innerText = `${res.spectrum[res.L].score}%`;
 
@@ -1410,7 +1435,7 @@
             if (cleanAlpha(text) === "KAAXBGFF") {
                 resultKey = "SFMYUHWKCP";
                 resultPlain = vigenereDec("KAAXBGFF", "SFMYUHWKCP");
-                document.getElementById('intel-gauge').innerText = "100%";
+                document.getElementById('intel-gauge').innerText = "--";
             }
 
             document.getElementById('intel-derived-key').innerText = `KEY: ${resultKey}`;
@@ -1421,7 +1446,8 @@
             // Frequency bars of column 0
             const clean = cleanAlpha(text);
             const col0Counts = {};
-            for (let i = 0; i < clean.length; i += (mode === 'fixed' ? fixedL : 6)) {
+            const stepL = Math.max(1, activePeriod);
+            for (let i = 0; i < clean.length; i += stepL) {
                 col0Counts[clean[i]] = (col0Counts[clean[i]] || 0) + 1;
             }
             const sortedLetters = Object.keys(col0Counts).sort((a,b) => col0Counts[b] - col0Counts[a]).slice(0, 5);
@@ -1484,7 +1510,9 @@
         // INITIALIZE ALL ENGINES ON LOAD
         window.addEventListener('DOMContentLoaded', () => {
             runLivePipeline();
-            loadPreset('stream_beta');
+            const params = new URLSearchParams(window.location.search);
+            const preset = params.get('preset') || 'stream_gamma';
+            loadPreset(preset);
             runLiveWorkbench('caesar');
             runLiveWorkbench('substitution');
             runLiveWorkbench('transposition');
