@@ -341,6 +341,7 @@ class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json_response({"status": "ERROR", "error": message}, status)
 
 def demarrer_serveur_web(port=PORT, open_browser=True):
+    print("INITIALIZING CRYPTOBOX SERVER...", flush=True)
     os.makedirs(WEB_DIR, exist_ok=True)
     import socket
     while True:
@@ -353,11 +354,11 @@ def demarrer_serveur_web(port=PORT, open_browser=True):
     httpd = http.server.HTTPServer(server_address, CryptoEngineRequestHandler)
     url = f"http://localhost:{port}"
     print(f"\n" + "="*70)
-    print(f" [★] MAKHLOUFI & BEZZAZI // CRYPTOBOX PLATFORM [v2.5] INITIALIZED")
+    print(f" [★] MAKHLOUFI & BEZZAZI // CRYPTOBOX PLATFORM [v3.0] INITIALIZED")
     print(f" [★] Master 2 Bioinformatique (Architecture Évolutive)")
     print(f" [★] Console URL: {url}")
-    print(f" [★] Engine Status: ONLINE | Active Port: {port}")
-    print("="*70 + "\n")
+    print(f" [★] Engine Status: ONLINE | Active Port: {port}", flush=True)
+    print("="*70 + "\n", flush=True)
     
     if open_browser:
         webbrowser.open(url)
@@ -369,4 +370,5 @@ def demarrer_serveur_web(port=PORT, open_browser=True):
         httpd.server_close()
 
 if __name__ == "__main__":
-    demarrer_serveur_web()
+    no_browser = "--no-browser" in sys.argv
+    demarrer_serveur_web(open_browser=not no_browser)
