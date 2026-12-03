@@ -1,3 +1,5 @@
+import os
+import tempfile
 import unittest
 from cryptobox import (
     chiffrer_cesar,
@@ -11,6 +13,18 @@ from cryptobox import (
     dechiffrer_vigenere,
     casser_vigenere_longueur_connue,
     casser_vigenere_longueur_inconnue,
+    puissance_mod,
+    fabriquer_cles,
+    chiffrer_nombre_rsa,
+    dechiffrer_nombre_rsa,
+    chiffrer_mot_rsa,
+    dechiffrer_mot_rsa,
+    casser_rsa,
+    casser_et_dechiffrer_rsa,
+    sha256_texte,
+    sha256_fichier,
+    comparer_fichiers,
+    retrouver_mot_de_passe_4_lettres,
 )
 from solve_all import TEXTE_CASSEUR_TP2, TEXTE_BONUS_TP2
 
@@ -120,6 +134,88 @@ class TestCryptoBox(unittest.TestCase):
             L_trouve, cle_trouvee, _, _ = casser_vigenere_longueur_inconnue(chiffre, 2, 10)
             self.assertEqual(L_trouve, 8, f"L={L_trouve} choisi à tort au lieu de 8 pour {cle_8}")
             self.assertEqual(cle_trouvee, cle_8)
+
+    # -----------------------------
+    # TESTS TP 3 : RSA JOUET
+    # -----------------------------
+    def test_rsa_exemples_sujet(self):
+        # Exemple 1 : p = 5, q = 11, e = 3 -> n = 55, phi = 40, d = 27
+        n, phi, d = fabriquer_cles(5, 11, 3)
+        self.assertEqual((n, phi, d), (55, 40, 27))
+        self.assertEqual(chiffrer_nombre_rsa(9, 3, 55), 14)
+        self.assertEqual(dechiffrer_nombre_rsa(14, 27, 55), 9)
+        self.assertEqual(chiffrer_mot_rsa("BSD", 3, 55), [1, 2, 27])
+        self.assertEqual(dechiffrer_mot_rsa([1, 2, 27], 27, 55), "BSD")
+
+        # Exemple 2 : p = 61, q = 53, e = 17 -> n = 3233, d = 2753
+        n2, phi2, d2 = fabriquer_cles(61, 53, 17)
+        self.assertEqual((n2, phi2, d2), (3233, 3120, 2753))
+        self.assertEqual(chiffrer_nombre_rsa(65, 17, 3233), 2790)
+        self.assertEqual(dechiffrer_nombre_rsa(2790, 2753, 3233), 65)
+
+    def test_rsa_validations(self):
+        # e non premier avec phi (p=5, q=11 -> phi=40, e=4 invalide)
+        with self.assertRaises(ValueError):
+            fabriquer_cles(5, 11, 4)
+        # n <= 25 interdit pour les mots (p=3, q=5 -> n=15)
+        with self.assertRaises(ValueError):
+            chiffrer_mot_rsa("A", 3, 15)
+
+    def test_tp3_challenge_rsa_et_casse_rsa(self):
+        # Flag RSA : n = 8299, d = 6641
+        mot = dechiffrer_mot_rsa("7723 6747 1344 4423 3437 113 2293 4811", 6641, 8299)
+        self.assertEqual(mot, "DIQHPWXO")
+
+        # Flag casse RSA : n = 7493, e = 23
+        p, q, phi, d, mot_casse = casser_et_dechiffrer_rsa(
+            "62 2498 6071 7424 3941 3941 2131 4857", 7493, 23
+        )
+        self.assertEqual((p, q, phi, d), (59, 127, 7308, 1271))
+        self.assertEqual(mot_casse, "RHFMCCWJ")
+
+    # -----------------------------
+    # TESTS TP 3 : EMPREINTES SHA-256
+    # -----------------------------
+    def test_sha256_exemples_sujet(self):
+        self.assertEqual(
+            sha256_texte("abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        )
+        self.assertEqual(
+            sha256_texte(""),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        )
+        self.assertEqual(
+            sha256_texte("BSD"),
+            "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93",
+        )
+
+    def test_sha256_comparaison_fichiers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f1 = os.path.join(tmp, "a.txt")
+            f2 = os.path.join(tmp, "b.txt")
+            f3 = os.path.join(tmp, "c.txt")
+            with open(f1, "w", encoding="utf-8") as f:
+                f.write("contenu identique")
+            with open(f2, "w", encoding="utf-8") as f:
+                f.write("contenu identique")
+            with open(f3, "w", encoding="utf-8") as f:
+                f.write("contenu modifie")
+
+            meme, h1, h2 = comparer_fichiers(f1, f2)
+            self.assertTrue(meme)
+            self.assertEqual(h1, h2)
+            self.assertEqual(h1, sha256_fichier(f1))
+
+            diff, _, h3 = comparer_fichiers(f1, f3)
+            self.assertFalse(diff)
+            self.assertNotEqual(h1, h3)
+
+    def test_tp3_bonus_sha256_mot_de_passe(self):
+        mdp = retrouver_mot_de_passe_4_lettres(
+            "05c4cf9ff0a9d9212bee3d8002026830116debd54640197b4d004655ca2554dd"
+        )
+        self.assertEqual(mdp, "XUNK")
 
 if __name__ == '__main__':
     unittest.main()

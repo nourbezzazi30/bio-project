@@ -19,6 +19,14 @@ from cryptobox import (
     dechiffrer_vigenere,
     casser_vigenere_longueur_connue,
     casser_vigenere_longueur_inconnue,
+    fabriquer_cles,
+    chiffrer_nombre_rsa,
+    dechiffrer_nombre_rsa,
+    chiffrer_mot_rsa,
+    dechiffrer_mot_rsa,
+    casser_et_dechiffrer_rsa,
+    sha256_texte,
+    retrouver_mot_de_passe_4_lettres,
 )
 import solve_all
 
@@ -202,6 +210,57 @@ class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
                     "case_beta_ciphertext": solve_all.TEXTE_CASSEUR_TP2,
                     "case_gamma_ciphertext": solve_all.TEXTE_BONUS_TP2
                 }
+
+            # 8. RSA Jouet : Génération de clés
+            elif url_path == "/api/rsa/keygen":
+                p = int(data.get("p", 5))
+                q = int(data.get("q", 11))
+                e = int(data.get("e", 3))
+                n, phi, d = fabriquer_cles(p, q, e)
+                response_data = {"status": "SUCCESS", "n": n, "phi": phi, "d": d, "e": e}
+
+            # 9. RSA Jouet : Chiffrement / Déchiffrement (mot ou nombre)
+            elif url_path == "/api/rsa/crypto":
+                mode = data.get("mode", "word")
+                op = data.get("operation", "encrypt")
+                n = int(data.get("n"))
+                exp = int(data.get("exponent"))
+                if mode == "number":
+                    val = int(data.get("value"))
+                    res = chiffrer_nombre_rsa(val, exp, n) if op == "encrypt" else dechiffrer_nombre_rsa(val, exp, n)
+                    response_data = {"status": "SUCCESS", "result": res}
+                else:
+                    if op == "encrypt":
+                        nums = chiffrer_mot_rsa(str(data.get("value", "")), exp, n)
+                        response_data = {"status": "SUCCESS", "numbers": nums, "result": " ".join(str(x) for x in nums)}
+                    else:
+                        word = dechiffrer_mot_rsa(str(data.get("value", "")), exp, n)
+                        response_data = {"status": "SUCCESS", "result": word}
+
+            # 10. RSA Jouet : Factorisation & Déchiffrement
+            elif url_path == "/api/rsa/crack":
+                n = int(data.get("n"))
+                e = int(data.get("e"))
+                nums = str(data.get("ciphertext", ""))
+                p, q, phi, d, word = casser_et_dechiffrer_rsa(nums, n, e)
+                response_data = {
+                    "status": "SUCCESS",
+                    "p": p,
+                    "q": q,
+                    "phi": phi,
+                    "d": d,
+                    "result": word
+                }
+
+            # 11. SHA-256 : Empreinte & Force brute 4 lettres
+            elif url_path == "/api/sha256/hash":
+                txt = str(data.get("text", ""))
+                response_data = {"status": "SUCCESS", "hash": sha256_texte(txt)}
+
+            elif url_path == "/api/sha256/crack":
+                target_hash = str(data.get("hash", ""))
+                pwd = retrouver_mot_de_passe_4_lettres(target_hash)
+                response_data = {"status": "SUCCESS", "password": pwd, "found": pwd is not None}
 
             # Route de rétro-compatibilité
             elif url_path == "/api/cesar":

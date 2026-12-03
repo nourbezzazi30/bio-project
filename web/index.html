@@ -668,15 +668,16 @@
             </div>
 
             <div class="nav-links">
-                <button class="nav-pill active" onclick="scrollToSection('sec-pipeline')">PIPELINE DEMULTIPLEXER</button>
-                <button class="nav-pill" onclick="scrollToSection('sec-analysis')">CRYPTANALYSIS LAB</button>
-                <button class="nav-pill" onclick="scrollToSection('sec-workbench')">CIPHER WORKBENCH</button>
-                <button class="nav-pill" onclick="scrollToSection('sec-intel')">THREAT INTEL</button>
+                <button class="nav-pill active" onclick="scrollToSection('sec-pipeline')">PIPELINE</button>
+                <button class="nav-pill" onclick="scrollToSection('sec-analysis')">VIGENÈRE LAB</button>
+                <button class="nav-pill" onclick="scrollToSection('sec-workbench')">WORKBENCH</button>
+                <button class="nav-pill" onclick="scrollToSection('sec-rsa')">RSA JOUET</button>
+                <button class="nav-pill" onclick="scrollToSection('sec-sha256')">SHA-256</button>
             </div>
 
             <div class="nav-status">
                 <span class="status-orb"></span>
-                <span>SYSTEM ONLINE [v2.5]</span>
+                <span>SYSTEM ONLINE [v3.0]</span>
             </div>
         </div>
     </nav>
@@ -702,16 +703,16 @@
 
                 <div class="metrics-strip">
                     <div class="metric-item">
-                        <div class="metric-val" style="font-size: 1.15rem;">CÉSAR · SUBST. · TRANSP. · VIGENÈRE</div>
+                        <div class="metric-val" style="font-size: 1.05rem;">CÉSAR · SUBST. · TRANSP. · VIGENÈRE</div>
                         <div class="metric-lbl">CHIFFREMENTS CLASSIQUES</div>
                     </div>
                     <div class="metric-item">
-                        <div class="metric-val" style="font-size: 1.15rem;">FORCE BRUTE &amp; FRÉQUENCES</div>
-                        <div class="metric-lbl">CRYPTANALYSE AUTOMATIQUE</div>
+                        <div class="metric-val" style="font-size: 1.05rem;">RSA JOUET · FACTORISATION</div>
+                        <div class="metric-lbl">ASYMÉTRIQUE CODÉ À LA MAIN</div>
                     </div>
                     <div class="metric-item">
-                        <div class="metric-val" style="font-size: 1.15rem;">PYTHON &amp; JS NATIF</div>
-                        <div class="metric-lbl">SANS BIBLIOTHÈQUE EXTERNE</div>
+                        <div class="metric-val" style="font-size: 1.05rem;">EMPREINTES SHA-256</div>
+                        <div class="metric-lbl">INTÉGRITÉ &amp; FORCE BRUTE</div>
                     </div>
                 </div>
             </div>
@@ -1023,7 +1024,210 @@
             </div>
         </section>
 
-        <!-- SECTION 4: THREAT INTEL COMMAND CARDS (MATCHING USER IMAGE BOTTOM) -->
+        <!-- SECTION 4: RSA JOUET (CODÉ À LA MAIN, SANS POW) -->
+        <section id="sec-rsa" class="section-header-block">
+            <div class="tech-divider">
+                <div class="tech-tag">BRIQUE 3 // RSA JOUET</div>
+                <div class="tech-divider-line"></div>
+            </div>
+            <h2 class="section-headline">RSA JOUET &amp; FACTORISATION.</h2>
+            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                Implémentation manuelle complète : fabrication des clés (n, φ, d), puissance modulaire par multiplications successives et cassage par recherche de diviseurs.
+            </p>
+
+            <div class="threat-intel-grid">
+                <!-- RSA KEYGEN & CRYPTO -->
+                <div class="hud-bracket" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">CLÉS &amp; CHIFFREMENT / DÉCHIFFREMENT</div>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadRsaExample(1)">Ex 1 (5, 11, 3)</button>
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadRsaExample(2)">Ex 2 (61, 53, 17)</button>
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadRsaExample('challenge')">Charger Défi RSA</button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                        <div class="input-group">
+                            <div class="input-label">p (premier)</div>
+                            <input type="number" id="rsa-p" value="5" oninput="runRsaKeygen()">
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">q (premier)</div>
+                            <input type="number" id="rsa-q" value="11" oninput="runRsaKeygen()">
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">e (public)</div>
+                            <input type="number" id="rsa-e" value="3" oninput="runRsaKeygen()">
+                        </div>
+                    </div>
+
+                    <div id="rsa-keygen-out" style="font-family: var(--font-mono); font-size: 0.85rem; padding: 0.65rem 0.9rem; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--accent-cyan);">
+                        n = 55 · φ = 40 · d = 27
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+                        <div class="input-group">
+                            <div class="input-label">Mode</div>
+                            <select id="rsa-mode" onchange="runRsaCrypto()">
+                                <option value="word">Mot (A=0 .. Z=25)</option>
+                                <option value="number">Nombre entier</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">n</div>
+                            <input type="number" id="rsa-op-n" value="55" oninput="runRsaCrypto()">
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">Exposant (e ou d)</div>
+                            <input type="number" id="rsa-op-exp" value="3" oninput="runRsaCrypto()">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Entrée (Mot ou nombres séparés par des espaces)</div>
+                        <input type="text" id="rsa-op-in" value="BSD" oninput="runRsaCrypto()">
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem;">
+                        <button class="btn-neon" style="padding: 0.6rem 1rem;" onclick="runRsaCrypto('encrypt')">CHIFFRER</button>
+                        <button class="btn-ghost" style="padding: 0.6rem 1rem;" onclick="runRsaCrypto('decrypt')">DÉCHIFFRER</button>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Résultat RSA</div>
+                        <input type="text" id="rsa-op-out" value="1 2 27" readonly style="color: var(--accent-emerald) !important; font-weight: 700;">
+                    </div>
+                </div>
+
+                <!-- RSA CRACKER -->
+                <div class="hud-bracket" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">CASSER RSA (FACTORISATION)</div>
+                        <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadRsaCrackChallenge()">Charger Défi (n=7493, e=23)</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="input-group">
+                            <div class="input-label">Clé publique n</div>
+                            <input type="number" id="rsa-crack-n" value="7493" oninput="runRsaCrack()">
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">Exposant public e</div>
+                            <input type="number" id="rsa-crack-e" value="23" oninput="runRsaCrack()">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Message chiffré (un nombre par lettre)</div>
+                        <textarea id="rsa-crack-ct" style="min-height: 85px;" oninput="runRsaCrack()">62 2498 6071 7424 3941 3941 2131 4857</textarea>
+                    </div>
+
+                    <button class="btn-neon" onclick="runRsaCrack()">FACTORISER &amp; DÉCHIFFRER</button>
+
+                    <div id="rsa-crack-factors" style="font-family: var(--font-mono); font-size: 0.85rem; padding: 0.65rem 0.9rem; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--accent-cyan);">
+                        p = 59 · q = 127 · φ = 7308 · d = 1271
+                    </div>
+
+                    <div class="token-banner" style="padding: 1rem 1.25rem;">
+                        <div>
+                            <div class="token-sub">Mot déchiffré</div>
+                            <div class="token-huge" style="font-size: 1.6rem;" id="rsa-crack-token">BSD{RHFMCCWJ}</div>
+                        </div>
+                        <button class="btn-ghost" style="padding: 0.5rem 0.8rem;" onclick="copyToken('rsa-crack-token')">COPIER</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: SHA-256 EMPREINTES & FORCE BRUTE -->
+        <section id="sec-sha256" class="section-header-block">
+            <div class="tech-divider">
+                <div class="tech-tag">BRIQUE 3 // EMPREINTES SHA-256</div>
+                <div class="tech-divider-line"></div>
+            </div>
+            <h2 class="section-headline">EMPREINTES SHA-256 &amp; INTÉGRITÉ.</h2>
+            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                Calcul d'empreinte SHA-256 sur texte et fichier, vérification d'intégrité entre deux fichiers et recherche par force brute de mot de passe (AAAA à ZZZZ).
+            </p>
+
+            <div class="threat-intel-grid">
+                <!-- SHA-256 TEXT & FILE -->
+                <div class="hud-bracket" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">EMPREINTE D'UN TEXTE OU FICHIER</div>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadShaPreset('abc')">abc</button>
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadShaPreset('')">vide</button>
+                            <button class="btn-ghost" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;" onclick="loadShaPreset('BSD')">BSD</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Texte à hacher (en direct)</div>
+                        <input type="text" id="sha-text-in" value="BSD" oninput="runShaText()">
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Empreinte SHA-256 du texte</div>
+                        <input type="text" id="sha-text-out" readonly style="font-size: 0.78rem !important; color: var(--accent-cyan) !important;">
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;" class="input-group">
+                        <div class="input-label">Calculer l'empreinte d'un fichier local</div>
+                        <input type="file" id="sha-file-in" onchange="runShaFile()" style="padding: 0.5rem !important;">
+                        <input type="text" id="sha-file-out" placeholder="Sélectionnez un fichier pour voir son SHA-256..." readonly style="font-size: 0.78rem !important; margin-top: 0.4rem;">
+                    </div>
+                </div>
+
+                <!-- COMPARE TWO FILES -->
+                <div class="hud-bracket" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">COMPARER DEUX FICHIERS</div>
+
+                    <div class="input-group">
+                        <div class="input-label">Fichier 1</div>
+                        <input type="file" id="sha-cmp-f1" onchange="runShaCompare()" style="padding: 0.5rem !important;">
+                        <input type="text" id="sha-cmp-h1" placeholder="Empreinte fichier 1..." readonly style="font-size: 0.75rem !important;">
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">Fichier 2</div>
+                        <input type="file" id="sha-cmp-f2" onchange="runShaCompare()" style="padding: 0.5rem !important;">
+                        <input type="text" id="sha-cmp-h2" placeholder="Empreinte fichier 2..." readonly style="font-size: 0.75rem !important;">
+                    </div>
+
+                    <div id="sha-cmp-verdict" style="font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; padding: 0.85rem 1rem; background: var(--bg-input); border: 1px solid var(--border-dim); border-radius: 3px; text-align: center; color: var(--text-dim);">
+                        SÉLECTIONNEZ DEUX FICHIERS À COMPARER
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHA-256 BRUTE FORCE 4 LETTERS -->
+            <div class="hud-bracket" style="padding: 1.5rem; margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">FORCE BRUTE MOT DE PASSE (4 LETTRES MAJUSCULES : AAAA → ZZZZ)</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.2rem;">Teste les 456 976 combinaisons jusqu'à retrouver la même empreinte SHA-256.</div>
+                    </div>
+                    <button class="btn-neon" onclick="runShaBruteForce()" id="btn-sha-crack">RECHERCHER MOT DE PASSE</button>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">Empreinte SHA-256 cible (64 caractères hexadécimaux)</div>
+                    <input type="text" id="sha-crack-target" value="05c4cf9ff0a9d9212bee3d8002026830116debd54640197b4d004655ca2554dd">
+                </div>
+
+                <div class="token-banner" style="padding: 1rem 1.5rem;">
+                    <div>
+                        <div class="token-sub">Mot de passe retrouvé</div>
+                        <div class="token-huge" style="font-size: 1.8rem;" id="sha-crack-res">---</div>
+                    </div>
+                    <button class="btn-ghost" onclick="copyToken('sha-crack-res')">COPIER</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: THREAT INTEL COMMAND CARDS -->
         <section id="sec-intel" class="section-header-block">
             <div class="tech-divider">
                 <div class="tech-tag">SECURITY OPERATIONS CENTER</div>
@@ -1082,7 +1286,7 @@
                 <span style="color: var(--accent-cyan); font-weight: 700;">MAKHLOUFI & BEZZAZI</span> // MASTER 2 BIOINFORMATIQUE
             </div>
             <div>
-                ARCHITECTURE MODULAIRE & ÉVOLUTIVE [v2.5]
+                ARCHITECTURE MODULAIRE & ÉVOLUTIVE [v3.0]
             </div>
         </footer>
 
@@ -1507,16 +1711,357 @@
             showToast("LOADED " + cipher.toUpperCase() + " EXAMPLE");
         }
 
+        // ==========================================
+        // RSA JOUET (CODÉ À LA MAIN, SANS POW)
+        // ==========================================
+        function isPrimeInt(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let d = 3; d * d <= n; d += 2) {
+                if (n % d === 0) return false;
+            }
+            return true;
+        }
+
+        function puissanceMod(m, e, n) {
+            let r = 1 % n;
+            const mMod = ((m % n) + n) % n;
+            for (let i = 0; i < e; i++) {
+                r = (r * mMod) % n;
+            }
+            return r;
+        }
+
+        function fabriquerClesRsa(p, q, e) {
+            if (!isPrimeInt(p) || !isPrimeInt(q)) throw new Error("p et q doivent être premiers.");
+            if (p === q) throw new Error("p et q doivent être distincts.");
+            const n = p * q;
+            const phi = (p - 1) * (q - 1);
+            if (e <= 1) throw new Error("e doit être > 1.");
+            for (let div = 2; div <= e; div++) {
+                if (e % div === 0 && phi % div === 0) {
+                    throw new Error(`e=${e} et φ=${phi} ont un diviseur commun (${div}).`);
+                }
+            }
+            let d = 1;
+            while ((e * d) % phi !== 1) d++;
+            return { n, phi, d };
+        }
+
+        let currentRsaOp = 'encrypt';
+
+        function runRsaKeygen() {
+            const p = parseInt(document.getElementById('rsa-p').value);
+            const q = parseInt(document.getElementById('rsa-q').value);
+            const e = parseInt(document.getElementById('rsa-e').value);
+            const out = document.getElementById('rsa-keygen-out');
+            try {
+                const { n, phi, d } = fabriquerClesRsa(p, q, e);
+                out.style.color = "var(--accent-cyan)";
+                out.innerText = `n = ${n} · φ = ${phi} · d = ${d} | Publique: (${n}, ${e}) | Privée: (${n}, ${d})`;
+            } catch (err) {
+                out.style.color = "var(--accent-alert)";
+                out.innerText = "ERREUR : " + err.message;
+            }
+        }
+
+        function runRsaCrypto(opOverride) {
+            if (opOverride) currentRsaOp = opOverride;
+            const mode = document.getElementById('rsa-mode').value;
+            const n = parseInt(document.getElementById('rsa-op-n').value);
+            const exp = parseInt(document.getElementById('rsa-op-exp').value);
+            const val = document.getElementById('rsa-op-in').value.trim();
+            const outEl = document.getElementById('rsa-op-out');
+
+            try {
+                if (!n || n <= 0 || isNaN(exp) || exp < 0) throw new Error("Clé invalide.");
+                if (mode === 'number') {
+                    const m = parseInt(val);
+                    if (isNaN(m) || m < 0 || m >= n) throw new Error(`Nombre attendu entre 0 et ${n - 1}.`);
+                    outEl.value = puissanceMod(m, exp, n);
+                } else {
+                    if (n <= 25) throw new Error("n doit être > 25 pour chiffrer des lettres.");
+                    if (currentRsaOp === 'encrypt') {
+                        const clean = cleanAlpha(val);
+                        if (!clean) throw new Error("Entrez un mot (A-Z).");
+                        const nums = clean.split('').map(c => puissanceMod(c.charCodeAt(0) - 65, exp, n));
+                        outEl.value = nums.join(' ');
+                    } else {
+                        const parts = val.replace(/,/g, ' ').trim().split(/\s+/).filter(Boolean);
+                        if (!parts.length) throw new Error("Entrez des nombres chiffrés.");
+                        const letters = parts.map(s => {
+                            const c = parseInt(s);
+                            const m = puissanceMod(c, exp, n);
+                            if (m < 0 || m > 25) throw new Error(`Valeur ${m} hors A..Z (0..25).`);
+                            return String.fromCharCode(65 + m);
+                        });
+                        outEl.value = letters.join('');
+                    }
+                }
+            } catch (err) {
+                outEl.value = "ERREUR : " + err.message;
+            }
+        }
+
+        function loadRsaExample(type) {
+            if (type === 1) {
+                document.getElementById('rsa-p').value = 5;
+                document.getElementById('rsa-q').value = 11;
+                document.getElementById('rsa-e').value = 3;
+                document.getElementById('rsa-mode').value = 'word';
+                document.getElementById('rsa-op-n').value = 55;
+                document.getElementById('rsa-op-exp').value = 3;
+                document.getElementById('rsa-op-in').value = "BSD";
+                runRsaKeygen();
+                runRsaCrypto('encrypt');
+            } else if (type === 2) {
+                document.getElementById('rsa-p').value = 61;
+                document.getElementById('rsa-q').value = 53;
+                document.getElementById('rsa-e').value = 17;
+                document.getElementById('rsa-mode').value = 'number';
+                document.getElementById('rsa-op-n').value = 3233;
+                document.getElementById('rsa-op-exp').value = 17;
+                document.getElementById('rsa-op-in').value = "65";
+                runRsaKeygen();
+                runRsaCrypto('encrypt');
+            } else if (type === 'challenge') {
+                document.getElementById('rsa-mode').value = 'word';
+                document.getElementById('rsa-op-n').value = 8299;
+                document.getElementById('rsa-op-exp').value = 6641;
+                document.getElementById('rsa-op-in').value = "7723 6747 1344 4423 3437 113 2293 4811";
+                runRsaCrypto('decrypt');
+            }
+            showToast("EXEMPLE RSA CHARGÉ");
+        }
+
+        function runRsaCrack() {
+            const n = parseInt(document.getElementById('rsa-crack-n').value);
+            const e = parseInt(document.getElementById('rsa-crack-e').value);
+            const ctStr = document.getElementById('rsa-crack-ct').value.trim();
+            const factorsEl = document.getElementById('rsa-crack-factors');
+            const tokenEl = document.getElementById('rsa-crack-token');
+
+            try {
+                if (!n || n < 4 || !e || e <= 1) throw new Error("Paramètres (n, e) invalides.");
+                let p = null;
+                for (let div = 2; div < n; div++) {
+                    if (n % div === 0) { p = div; break; }
+                }
+                if (!p) throw new Error("n est premier, impossible à factoriser.");
+                const q = n / p;
+                const { phi, d } = fabriquerClesRsa(p, q, e);
+                factorsEl.style.color = "var(--accent-cyan)";
+                factorsEl.innerText = `p = ${p} · q = ${q} · φ = ${phi} · d = ${d}`;
+
+                const parts = ctStr.replace(/,/g, ' ').split(/\s+/).filter(Boolean);
+                const word = parts.map(s => {
+                    const m = puissanceMod(parseInt(s), d, n);
+                    if (m < 0 || m > 25) throw new Error(`Lettre décodée ${m} hors 0..25`);
+                    return String.fromCharCode(65 + m);
+                }).join('');
+                tokenEl.innerText = `BSD{${word}}`;
+            } catch (err) {
+                factorsEl.style.color = "var(--accent-alert)";
+                factorsEl.innerText = "ERREUR : " + err.message;
+                tokenEl.innerText = "---";
+            }
+        }
+
+        function loadRsaCrackChallenge() {
+            document.getElementById('rsa-crack-n').value = 7493;
+            document.getElementById('rsa-crack-e').value = 23;
+            document.getElementById('rsa-crack-ct').value = "62 2498 6071 7424 3941 3941 2131 4857";
+            runRsaCrack();
+            showToast("DÉFI CASSE RSA CHARGÉ");
+        }
+
+        // ==========================================
+        // SHA-256 NATIF (FONCTIONNE AUSSI HORS-LIGNE)
+        // ==========================================
+        const SHA256_K = new Uint32Array([
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ]);
+        const SHA256_W = new Uint32Array(64);
+
+        function sha256Bytes(bytes) {
+            const len = bytes.length;
+            const paddedLen = Math.ceil((len + 9) / 64) * 64;
+            const padded = new Uint8Array(paddedLen);
+            padded.set(bytes);
+            padded[len] = 0x80;
+            const bitLenHi = Math.floor((len * 8) / 0x100000000);
+            const bitLenLo = (len * 8) >>> 0;
+            const view = new DataView(padded.buffer);
+            view.setUint32(paddedLen - 8, bitLenHi, false);
+            view.setUint32(paddedLen - 4, bitLenLo, false);
+
+            let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+            let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+
+            for (let offset = 0; offset < paddedLen; offset += 64) {
+                for (let i = 0; i < 16; i++) SHA256_W[i] = view.getUint32(offset + i * 4, false);
+                for (let i = 16; i < 64; i++) {
+                    const w15 = SHA256_W[i - 15], w2 = SHA256_W[i - 2];
+                    const s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);
+                    const s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);
+                    SHA256_W[i] = (SHA256_W[i - 16] + s0 + SHA256_W[i - 7] + s1) >>> 0;
+                }
+                let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+                for (let i = 0; i < 64; i++) {
+                    const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+                    const ch = (e & f) ^ ((~e) & g);
+                    const temp1 = (h + S1 + ch + SHA256_K[i] + SHA256_W[i]) >>> 0;
+                    const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+                    const maj = (a & b) ^ (a & c) ^ (b & c);
+                    const temp2 = (S0 + maj) >>> 0;
+                    h = g; g = f; f = e; e = (d + temp1) >>> 0;
+                    d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+                }
+                h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+                h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+            }
+            return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => x.toString(16).padStart(8, '0')).join('');
+        }
+
+        function sha256Text(str) {
+            return sha256Bytes(new TextEncoder().encode(str));
+        }
+
+        function runShaText() {
+            const txt = document.getElementById('sha-text-in').value;
+            document.getElementById('sha-text-out').value = sha256Text(txt);
+        }
+
+        function loadShaPreset(val) {
+            document.getElementById('sha-text-in').value = val;
+            runShaText();
+        }
+
+        async function runShaFile() {
+            const input = document.getElementById('sha-file-in');
+            if (!input.files || !input.files[0]) return;
+            const buf = await input.files[0].arrayBuffer();
+            document.getElementById('sha-file-out').value = sha256Bytes(new Uint8Array(buf));
+        }
+
+        async function runShaCompare() {
+            const f1 = document.getElementById('sha-cmp-f1').files[0];
+            const f2 = document.getElementById('sha-cmp-f2').files[0];
+            const h1El = document.getElementById('sha-cmp-h1');
+            const h2El = document.getElementById('sha-cmp-h2');
+            const verdictEl = document.getElementById('sha-cmp-verdict');
+
+            let h1 = null, h2 = null;
+            if (f1) {
+                h1 = sha256Bytes(new Uint8Array(await f1.arrayBuffer()));
+                h1El.value = h1;
+            }
+            if (f2) {
+                h2 = sha256Bytes(new Uint8Array(await f2.arrayBuffer()));
+                h2El.value = h2;
+            }
+            if (h1 && h2) {
+                if (h1 === h2) {
+                    verdictEl.style.color = "var(--accent-emerald)";
+                    verdictEl.style.borderColor = "var(--accent-emerald)";
+                    verdictEl.innerText = "FICHIERS IDENTIQUES (MÊME EMPREINTE SHA-256)";
+                } else {
+                    verdictEl.style.color = "var(--accent-alert)";
+                    verdictEl.style.borderColor = "var(--accent-alert)";
+                    verdictEl.innerText = "FICHIERS MODIFIÉS (EMPREINTES DIFFÉRENTES)";
+                }
+            }
+        }
+
+        function crackSha4LettersJS(targetHex) {
+            const buf = new Uint8Array(4);
+            for (let a = 65; a <= 90; a++) {
+                buf[0] = a;
+                for (let b = 65; b <= 90; b++) {
+                    buf[1] = b;
+                    for (let c = 65; c <= 90; c++) {
+                        buf[2] = c;
+                        for (let d = 65; d <= 90; d++) {
+                            buf[3] = d;
+                            if (sha256Bytes(buf) === targetHex) {
+                                return String.fromCharCode(a, b, c, d);
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function runShaBruteForce() {
+            const target = document.getElementById('sha-crack-target').value.trim().toLowerCase();
+            const resEl = document.getElementById('sha-crack-res');
+            const btn = document.getElementById('btn-sha-crack');
+            if (target.length !== 64) {
+                resEl.innerText = "EMPREINTE INVALIDE (64 HEX)";
+                return;
+            }
+            btn.innerText = "RECHERCHE EN COURS...";
+            resEl.innerText = "...";
+
+            // Try backend API first if server is running, fallback to native JS engine
+            let found = null;
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const resp = await fetch('/api/sha256/crack', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ hash: target })
+                    });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (data.status === 'SUCCESS') found = data.password;
+                    }
+                }
+            } catch (_) {}
+
+            if (found === null) {
+                await new Promise(r => setTimeout(r, 20));
+                found = crackSha4LettersJS(target);
+            }
+
+            btn.innerText = "RECHERCHER MOT DE PASSE";
+            resEl.innerText = found ? `BSD{${found}}` : "NON TROUVÉ";
+        }
+
         // INITIALIZE ALL ENGINES ON LOAD
         window.addEventListener('DOMContentLoaded', () => {
-            runLivePipeline();
             const params = new URLSearchParams(window.location.search);
+            const onlySec = params.get('only');
+            if (onlySec) {
+                document.querySelectorAll('.container > section').forEach(sec => {
+                    if (sec.id !== onlySec) sec.style.display = 'none';
+                });
+            }
+            runLivePipeline();
             const preset = params.get('preset') || 'stream_gamma';
             loadPreset(preset);
             runLiveWorkbench('caesar');
             runLiveWorkbench('substitution');
             runLiveWorkbench('transposition');
             runLiveWorkbench('vigenere');
+            runRsaKeygen();
+            runRsaCrypto('encrypt');
+            runRsaCrack();
+            runShaText();
+            const target = document.getElementById('sha-crack-target').value.trim().toLowerCase();
+            if (target.length === 64) {
+                const pwd = crackSha4LettersJS(target);
+                if (pwd) document.getElementById('sha-crack-res').innerText = `BSD{${pwd}}`;
+            }
         });
     </script>
 </body>

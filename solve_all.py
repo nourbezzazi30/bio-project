@@ -17,6 +17,9 @@ from cryptobox import (
     dechiffrer_vigenere,
     casser_vigenere_longueur_connue,
     casser_vigenere_longueur_inconnue,
+    dechiffrer_mot_rsa,
+    casser_et_dechiffrer_rsa,
+    retrouver_mot_de_passe_4_lettres,
 )
 
 # Intercepted ciphertext streams
@@ -116,6 +119,45 @@ def resoudre_tout():
     print(f"Decrypted Preview       : {dec_gamma[:180]}...")
 
     # -------------------------------------------------------------
+    # CASE 05 : RSA JOUET (CLE PRIVEE CONNUE)
+    # -------------------------------------------------------------
+    print("\n" + "-"*74)
+    print(" [5] RSA JOUET: DECHIFFREMENT AVEC CLE PRIVEE (n = 8299, d = 6641)")
+    print("-"*74)
+    rsa_chiffre = [7723, 6747, 1344, 4423, 3437, 113, 2293, 4811]
+    mot_rsa = dechiffrer_mot_rsa(rsa_chiffre, 6641, 8299)
+    token_5 = f"BSD{{{mot_rsa}}}"
+    print(f"Message chiffre  : {' '.join(str(x) for x in rsa_chiffre)}")
+    print(f">>> Mot dechiffre : {mot_rsa}")
+    print(f">>> Flag RSA      : {token_5}")
+
+    # -------------------------------------------------------------
+    # CASE 06 : CASSE RSA PAR FACTORISATION (n = 7493, e = 23)
+    # -------------------------------------------------------------
+    print("\n" + "-"*74)
+    print(" [6] CASSE RSA: FACTORISATION DE n = 7493 ET CALCUL DE d (e = 23)")
+    print("-"*74)
+    rsa_crack_chiffre = [62, 2498, 6071, 7424, 3941, 3941, 2131, 4857]
+    p_f, q_f, phi_f, d_f, mot_crack = casser_et_dechiffrer_rsa(rsa_crack_chiffre, 7493, 23)
+    token_6 = f"BSD{{{mot_crack}}}"
+    print(f"Facteurs trouves : p = {p_f}, q = {q_f}, phi = {phi_f}, d = {d_f}")
+    print(f">>> Mot dechiffre : {mot_crack}")
+    print(f">>> Flag casse RSA: {token_6}")
+
+    # -------------------------------------------------------------
+    # CASE 07 : BONUS SHA-256 (MOT DE PASSE 4 LETTRES MAJUSCULES)
+    # -------------------------------------------------------------
+    print("\n" + "-"*74)
+    print(" [7] SHA-256 FORCE BRUTE: MOT DE PASSE 4 LETTRES (AAAA..ZZZZ)")
+    print("-"*74)
+    sha_cible = "05c4cf9ff0a9d9212bee3d8002026830116debd54640197b4d004655ca2554dd"
+    mdp_trouve = retrouver_mot_de_passe_4_lettres(sha_cible)
+    token_7 = f"BSD{{{mdp_trouve}}}"
+    print(f"Empreinte cible  : {sha_cible}")
+    print(f">>> Mot de passe  : {mdp_trouve}")
+    print(f">>> Flag Bonus    : {token_7}")
+
+    # -------------------------------------------------------------
     # SUMMARY OF VERIFIED TOKENS
     # -------------------------------------------------------------
     print("\n" + "="*74)
@@ -125,6 +167,9 @@ def resoudre_tout():
     print(f" [Case Alpha] Polyalphabetic Stream Token    : {token_2}")
     print(f" [Case Beta ] Frequency Extraction Token     : {token_3}")
     print(f" [Case Gamma] Blind Period Recovery Token    : {token_4}")
+    print(f" [RSA Flag  ] Private Key Decryption Token   : {token_5}")
+    print(f" [RSA Crack ] Factorized Key Recovery Token  : {token_6}")
+    print(f" [SHA Bonus ] 4-Letter Password Token        : {token_7}")
     print("="*74)
 
 if __name__ == "__main__":

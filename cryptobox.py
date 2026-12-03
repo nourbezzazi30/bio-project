@@ -2,12 +2,15 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-                        CRYPTOBOX PLATFORM // v2.5
+                        CRYPTOBOX PLATFORM // v3.0
                      MAKHLOUFI & BEZZAZI — M2 BIOINFO
 =============================================================================
 Projet Cryptographie & Sécurité — Master 2 Bioinformatique
 Auteurs : MAKHLOUFI & BEZZAZI
-Architecture modulaire et extensible (conçue pour l'ajout continu de modules).
+Architecture modulaire et extensible :
+- César, Substitution, Transposition, Vigenère & Casseur
+- RSA jouet (codé à la main, sans pow) & factorisation
+- Empreintes SHA-256 (texte, fichier, comparaison, force brute 4 lettres)
 =============================================================================
 """
 
@@ -24,6 +27,16 @@ from cryptobox import (
     dechiffrer_vigenere,
     casser_vigenere_longueur_connue,
     casser_vigenere_longueur_inconnue,
+    fabriquer_cles,
+    chiffrer_nombre_rsa,
+    dechiffrer_nombre_rsa,
+    chiffrer_mot_rsa,
+    dechiffrer_mot_rsa,
+    casser_et_dechiffrer_rsa,
+    sha256_texte,
+    sha256_fichier,
+    comparer_fichiers,
+    retrouver_mot_de_passe_4_lettres,
 )
 
 BANNER = r"""
@@ -34,7 +47,7 @@ BANNER = r"""
 \____/_/   \__, / .___/\__/\____/_____/\____/_/|_|  
           /____/_/                                  
 ============================================================
- MAKHLOUFI & BEZZAZI // MASTER 2 BIOINFORMATIQUE (v2.5)
+ MAKHLOUFI & BEZZAZI // MASTER 2 BIOINFORMATIQUE (v3.0)
  Plateforme Cryptographique Évolutive Multi-Séances
 ============================================================
 """
@@ -43,120 +56,185 @@ def afficher_menu():
     print("\n" + "="*62)
     print("      MAKHLOUFI & BEZZAZI // CRYPTOBOX OPERATIONS CONSOLE")
     print("="*62)
-    print(" [1] Shift Cipher (Caesar) & Exhaustive Keyspace Search")
-    print(" [2] Monoalphabetic Substitution Permutation Engine")
-    print(" [3] Columnar Transposition Matrix Engine")
-    print(" [4] Polyalphabetic Stream Engine (Vigenère)")
-    print(" [5] Autonomous Cryptanalysis Lab (Frequencies & Periodicity)")
-    print(" [6] Execute Multi-Stage Decryption Pipeline & Intercept Extraction")
-    print(" [7] Launch Web Platform Console (Browser)")
-    print(" [0] Exit")
+    print(" [1] Chiffre de César & Force brute (25 clés)")
+    print(" [2] Substitution monoalphabétique")
+    print(" [3] Transposition par colonnes")
+    print(" [4] Chiffre de Vigenère")
+    print(" [5] Casseur automatique de Vigenère")
+    print(" [6] RSA jouet (Clés, Chiffrer/Déchiffrer, Casser RSA)")
+    print(" [7] Empreintes SHA-256 (Texte, Fichier, Comparaison, Force brute)")
+    print(" [8] Résolution complète des challenges")
+    print(" [9] Lancer la plateforme Web (Navigateur)")
+    print(" [0] Quitter")
     print("="*62)
 
 def menu_cesar():
-    print("\n--- SHIFT CIPHER (CAESAR) ---")
-    print("1. Encrypt")
-    print("2. Decrypt")
-    print("3. Exhaustive search (25 keys)")
-    choix = input("Selection : ").strip()
+    print("\n--- CHIFFRE DE CÉSAR ---")
+    print("1. Chiffrer")
+    print("2. Déchiffrer")
+    print("3. Force brute (25 clés)")
+    choix = input("Choix : ").strip()
     if choix == "1":
-        msg = input("Input text : ")
-        k = int(input("Shift parameter k (1-25) : "))
-        res = chiffrer_cesar(msg, k)
-        print(f"-> Output : {res}")
+        msg = input("Message : ")
+        k = int(input("Décalage k (1-25) : "))
+        print(f"-> Résultat : {chiffrer_cesar(msg, k)}")
     elif choix == "2":
-        msg = input("Ciphertext : ")
-        k = int(input("Shift parameter k (1-25) : "))
-        res = dechiffrer_cesar(msg, k)
-        print(f"-> Output : {res}")
+        msg = input("Message chiffré : ")
+        k = int(input("Décalage k (1-25) : "))
+        print(f"-> Résultat : {dechiffrer_cesar(msg, k)}")
     elif choix == "3":
-        msg = input("Ciphertext : ")
-        cands = brute_force_cesar(msg)
-        print("Keyspace evaluation matrix :")
-        for k, text in cands.items():
+        msg = input("Message chiffré : ")
+        for k, text in brute_force_cesar(msg).items():
             print(f"  k = {k:2d} : {text}")
 
 def menu_substitution():
-    print("\n--- MONOALPHABETIC SUBSTITUTION ---")
-    print("1. Encrypt")
-    print("2. Decrypt")
-    choix = input("Selection : ").strip()
-    msg = input("Input text : ")
-    cle = input("26-letter substitution alphabet : ")
+    print("\n--- SUBSTITUTION MONOALPHABÉTIQUE ---")
+    print("1. Chiffrer")
+    print("2. Déchiffrer")
+    choix = input("Choix : ").strip()
+    msg = input("Message : ")
+    cle = input("Clé (26 lettres) : ")
     try:
-        if choix == "1":
-            res = chiffrer_substitution(msg, cle)
-            print(f"-> Output : {res}")
-        elif choix == "2":
-            res = dechiffrer_substitution(msg, cle)
-            print(f"-> Output : {res}")
+        res = chiffrer_substitution(msg, cle) if choix == "1" else dechiffrer_substitution(msg, cle)
+        print(f"-> Résultat : {res}")
     except Exception as e:
-        print(f"[ERROR] {e}")
+        print(f"[ERREUR] {e}")
 
 def menu_transposition():
-    print("\n--- COLUMNAR TRANSPOSITION MATRIX ---")
-    print("1. Encrypt")
-    print("2. Decrypt")
-    choix = input("Selection : ").strip()
-    msg = input("Input text : ")
-    mot_cle = input("Keyword : ")
+    print("\n--- TRANSPOSITION PAR COLONNES ---")
+    print("1. Chiffrer")
+    print("2. Déchiffrer")
+    choix = input("Choix : ").strip()
+    msg = input("Message : ")
+    mot_cle = input("Mot-clé : ")
     try:
-        if choix == "1":
-            res = chiffrer_transposition(msg, mot_cle)
-            print(f"-> Output : {res}")
-        elif choix == "2":
-            res = dechiffrer_transposition(msg, mot_cle)
-            print(f"-> Output : {res}")
+        res = chiffrer_transposition(msg, mot_cle) if choix == "1" else dechiffrer_transposition(msg, mot_cle)
+        print(f"-> Résultat : {res}")
     except Exception as e:
-        print(f"[ERROR] {e}")
+        print(f"[ERREUR] {e}")
 
 def menu_vigenere():
-    print("\n--- POLYALPHABETIC STREAM (VIGENÈRE) ---")
-    print("1. Encrypt")
-    print("2. Decrypt")
-    choix = input("Selection : ").strip()
-    msg = input("Input text : ")
-    cle = input("Key : ")
+    print("\n--- CHIFFRE DE VIGENÈRE ---")
+    print("1. Chiffrer")
+    print("2. Déchiffrer")
+    choix = input("Choix : ").strip()
+    msg = input("Message : ")
+    cle = input("Clé : ")
     try:
-        if choix == "1":
-            res = chiffrer_vigenere(msg, cle)
-            print(f"-> Output : {res}")
-        elif choix == "2":
-            res = dechiffrer_vigenere(msg, cle)
-            print(f"-> Output : {res}")
+        res = chiffrer_vigenere(msg, cle) if choix == "1" else dechiffrer_vigenere(msg, cle)
+        print(f"-> Résultat : {res}")
     except Exception as e:
-        print(f"[ERROR] {e}")
+        print(f"[ERREUR] {e}")
 
 def menu_casseur():
-    print("\n--- AUTONOMOUS CRYPTANALYSIS LAB ---")
-    print("1. Fixed period mode (Known L)")
-    print("2. Blind periodicity & frequency scanner (L = 2..10)")
-    choix = input("Selection : ").strip()
-    msg = input("Ciphertext stream : ")
+    print("\n--- CASSEUR DE VIGENÈRE ---")
+    print("1. Longueur de clé L connue")
+    print("2. Longueur inconnue (L = 2 à 10)")
+    choix = input("Choix : ").strip()
+    msg = input("Texte chiffré : ")
     try:
         if choix == "1":
-            L = int(input("Period length (L) : "))
+            L = int(input("Longueur L : "))
             cle, dec = casser_vigenere_longueur_connue(msg, L)
-            print(f"\n[+] Extracted Key : {cle}")
-            print(f"[+] Decrypted text preview :\n{dec[:300]}...")
+            print(f"\n[+] Clé retrouvée : {cle}")
+            print(f"[+] Aperçu du texte déchiffré :\n{dec[:300]}...")
         elif choix == "2":
             L_opt, cle_opt, dec_opt, rapport = casser_vigenere_longueur_inconnue(msg, 2, 10)
-            print("\nPeriodicity spectrum & lexical confidence score :")
+            print("\nScore de lisibilité par longueur :")
             for L, (cand_key, score) in rapport.items():
-                print(f"  L = {L:2d} | Key Candidate: {cand_key:10s} | Lexical score: {score:.4f}")
-            print(f"\n[+] Optimal Period : L = {L_opt}")
-            print(f"[+] Identified Key : {cle_opt}")
-            print(f"[+] Decrypted text preview :\n{dec_opt[:300]}...")
+                print(f"  L = {L:2d} | Clé = {cand_key:10s} | Mots courants = {score*100:.1f}%")
+            print(f"\n[+] Longueur retenue : L = {L_opt}")
+            print(f"[+] Clé identifiée   : {cle_opt}")
+            print(f"[+] Aperçu du texte déchiffré :\n{dec_opt[:300]}...")
     except Exception as e:
-        print(f"[ERROR] {e}")
+        print(f"[ERREUR] {e}")
+
+def menu_rsa():
+    print("\n--- RSA JOUET (CODÉ À LA MAIN) ---")
+    print("1. Fabriquer les clés (p, q, e)")
+    print("2. Chiffrer un nombre")
+    print("3. Déchiffrer un nombre")
+    print("4. Chiffrer un mot (A=0 .. Z=25)")
+    print("5. Déchiffrer une suite de nombres -> mot")
+    print("6. Casser RSA (trouver p, q, d à partir de n, e et déchiffrer)")
+    choix = input("Choix : ").strip()
+    try:
+        if choix == "1":
+            p = int(input("p : "))
+            q = int(input("q : "))
+            e = int(input("e : "))
+            n, phi, d = fabriquer_cles(p, q, e)
+            print(f"-> n = {n}, φ = {phi}, d = {d}")
+            print(f"-> Clé publique : (n={n}, e={e}) | Clé privée : (n={n}, d={d})")
+        elif choix == "2":
+            m = int(input("Nombre m : "))
+            e = int(input("e : "))
+            n = int(input("n : "))
+            print(f"-> Chiffré : {chiffrer_nombre_rsa(m, e, n)}")
+        elif choix == "3":
+            c = int(input("Nombre chiffré c : "))
+            d = int(input("d : "))
+            n = int(input("n : "))
+            print(f"-> Déchiffré : {dechiffrer_nombre_rsa(c, d, n)}")
+        elif choix == "4":
+            mot = input("Mot : ")
+            e = int(input("e : "))
+            n = int(input("n : "))
+            res = chiffrer_mot_rsa(mot, e, n)
+            print(f"-> Nombres chiffrés : {' '.join(str(x) for x in res)}")
+        elif choix == "5":
+            nums = input("Suite de nombres (séparés par des espaces) : ")
+            d = int(input("d : "))
+            n = int(input("n : "))
+            print(f"-> Mot déchiffré : {dechiffrer_mot_rsa(nums, d, n)}")
+        elif choix == "6":
+            nums = input("Suite de nombres (séparés par des espaces) : ")
+            n = int(input("n (public) : "))
+            e = int(input("e (public) : "))
+            p, q, phi, d, mot = casser_et_dechiffrer_rsa(nums, n, e)
+            print(f"-> Facteurs : p = {p}, q = {q}, φ = {phi}, d = {d}")
+            print(f"-> Mot déchiffré : {mot}")
+    except Exception as ex:
+        print(f"[ERREUR] {ex}")
+
+def menu_sha256():
+    print("\n--- EMPREINTES SHA-256 ---")
+    print("1. Empreinte SHA-256 d'un texte")
+    print("2. Empreinte SHA-256 d'un fichier")
+    print("3. Comparer deux fichiers (identiques ou modifiés)")
+    print("4. Retrouver un mot de passe de 4 lettres majuscules (AAAA..ZZZZ)")
+    choix = input("Choix : ").strip()
+    try:
+        if choix == "1":
+            txt = input("Texte : ")
+            print(f"-> SHA-256 : {sha256_texte(txt)}")
+        elif choix == "2":
+            chemin = input("Chemin du fichier : ").strip()
+            print(f"-> SHA-256 : {sha256_fichier(chemin)}")
+        elif choix == "3":
+            f1 = input("Chemin du 1er fichier : ").strip()
+            f2 = input("Chemin du 2e fichier : ").strip()
+            identiques, h1, h2 = comparer_fichiers(f1, f2)
+            print(f"Fichier 1 : {h1}")
+            print(f"Fichier 2 : {h2}")
+            print("-> Verdict : FICHIERS IDENTIQUES" if identiques else "-> Verdict : FICHIERS MODIFIÉS")
+        elif choix == "4":
+            cible = input("Empreinte SHA-256 cible (64 hex) : ").strip()
+            mdp = retrouver_mot_de_passe_4_lettres(cible)
+            if mdp:
+                print(f"-> Mot de passe retrouvé : {mdp}")
+            else:
+                print("-> Aucun mot de passe de 4 lettres majuscules ne correspond.")
+    except Exception as ex:
+        print(f"[ERREUR] {ex}")
 
 def lancer_interactif():
     print(BANNER)
     while True:
         afficher_menu()
-        choix = input("Select an operation (0-7) : ").strip()
+        choix = input("Sélectionnez une option (0-9) : ").strip()
         if choix == "0":
-            print("\nTerminating session. Makhloufi & Bezzazi CryptoBox offline.\n")
+            print("\nFermeture de CryptoBox (Makhloufi & Bezzazi).\n")
             break
         elif choix == "1":
             menu_cesar()
@@ -169,13 +247,17 @@ def lancer_interactif():
         elif choix == "5":
             menu_casseur()
         elif choix == "6":
+            menu_rsa()
+        elif choix == "7":
+            menu_sha256()
+        elif choix == "8":
             import solve_all
             solve_all.resoudre_tout()
-        elif choix == "7":
+        elif choix == "9":
             import web_server
             web_server.demarrer_serveur_web()
         else:
-            print("Invalid command. Please retry.")
+            print("Choix invalide, veuillez réessayer.")
 
 def main():
     if len(sys.argv) > 1:
@@ -189,9 +271,9 @@ def main():
             return
         elif sys.argv[1] in ("--help", "-h"):
             print("Usage: python cryptobox.py [options]")
-            print("  (no args)   : Interactive operations console")
-            print("  --web       : Launch Makhloufi & Bezzazi web platform")
-            print("  --solve     : Execute multi-stage pipeline and extract all keys/tokens")
+            print("  (sans option) : Menu interactif en ligne de commande")
+            print("  --web         : Lance l'interface Web dans le navigateur")
+            print("  --solve       : Résout tous les challenges dans le terminal")
             return
     lancer_interactif()
 

@@ -1,6 +1,6 @@
 # CryptoBox — Makhloufi & Bezzazi (Master 2 Bioinformatique)
 
-Outil de chiffrement, déchiffrement et cryptanalyse développé à la main en **Python 3** (sans aucune bibliothèque de cryptographie externe), accompagné d'une interface Web interactive et d'un menu en ligne de commande.
+Outil de chiffrement, déchiffrement, cryptanalyse et vérification d'intégrité développé à la main en **Python 3** (sans bibliothèque de cryptographie externe, uniquement `hashlib` pour SHA-256), accompagné d'une interface Web interactive et d'un menu en ligne de commande.
 
 ---
 
@@ -18,9 +18,9 @@ Le serveur local démarre sur `http://localhost:8000` et ouvre automatiquement v
 ```bash
 python cryptobox.py
 ```
-Permet d'utiliser chaque chiffrement, la force brute César, le casseur de Vigenère et le pipeline de déchiffrement directement depuis le terminal.
+Permet d'utiliser chaque chiffrement, la force brute César, le casseur de Vigenère, le module RSA jouet (clés, chiffrement, déchiffrement, cassage) et le module SHA-256 (texte, fichier, comparaison, force brute 4 lettres) depuis le terminal.
 
-### 3. Résolution directe des messages et tests
+### 3. Résolution des challenges et tests unitaires
 ```bash
 python solve_all.py
 python -m unittest test_cryptobox.py -v
@@ -36,67 +36,78 @@ python -m unittest test_cryptobox.py -v
 ### Déchiffrement en chaîne (Transposition, Substitution, César)
 ![Pipeline de déchiffrement](screenshots/02_pipeline.png)
 
-### Casseur automatique de Vigenère (détection des fréquences et de la longueur)
+### Casseur automatique de Vigenère
 ![Casseur de Vigenère](screenshots/03_casseur_vigenere.png)
 
-### Simulateur interactif des 4 chiffrements
+### Simulateur des chiffrements classiques
 ![Simulateur CryptoBox](screenshots/04_workbench.png)
 
+### RSA jouet : fabrication de clés, chiffrement et factorisation
+![RSA jouet](screenshots/05_rsa_jouet.png)
+
+### Empreintes SHA-256 : hachage, comparaison de fichiers et force brute
+![Empreintes SHA-256](screenshots/06_sha256.png)
+
 ---
 
-## Comment fonctionnent les algorithmes
+## Comment sont codés et comment fonctionnent les algorithmes
 
 ### 1. Chiffre de César et force brute
-Chaque lettre est convertie en un nombre entre `0` et `25` (`A = 0`, `B = 1`, ..., `Z = 25`), sur un texte composé uniquement de majuscules `A` à `Z` sans espaces ni accents :
+Sur un texte en majuscules `A` à `Z` sans espaces ni accents (`A = 0`, `B = 1`, ..., `Z = 25`) :
 - **Chiffrement** : $C = (M + k) \pmod{26}$
 - **Déchiffrement** : $M = (C - k) \pmod{26}$
-- **Force brute** : le programme teste les 25 décalages possibles ($k = 1$ à $25$) et affiche tous les résultats pour identifier le texte lisible.
+- **Force brute** : le programme teste les 25 décalages possibles ($k = 1$ à $25$) pour retrouver le message lisible.
 
 ### 2. Chiffre par substitution
-La clé est un alphabet mélangé de 26 lettres distinctes. `A` est remplacé par la 1re lettre de la clé, `B` par la 2e, et ainsi de suite. Pour déchiffrer, on applique la correspondance inverse.
+La clé est un alphabet de 26 lettres distinctes. `A` est remplacé par la 1re lettre de la clé, `B` par la 2e, etc. Pour déchiffrer, on applique la correspondance inverse.
 
 ### 3. Transposition par colonnes
-1. On écrit le message ligne par ligne sous le mot-clé choisi (si la dernière ligne est incomplète, on la complète avec des `X`).
-2. On classe les colonnes selon l'ordre alphabétique des lettres du mot-clé.
-3. On lit chaque colonne de haut en bas dans cet ordre pour former le message chiffré.
-Pour déchiffrer, on découpe le texte chiffré en autant de blocs que de lettres dans le mot-clé, on replace chaque colonne à sa position d'origine, puis on relit ligne par ligne.
-
----
+On écrit le message ligne par ligne sous le mot-clé (en complétant la dernière ligne avec des `X`), on ordonne les colonnes selon l'ordre alphabétique des lettres du mot-clé, puis on lit chaque colonne de haut en bas. Pour déchiffrer, on reconstruit le tableau et on relit ligne par ligne.
 
 ### 4. Chiffre de Vigenère
-
-#### Formule mathématique
-On associe chaque lettre à sa position dans l'alphabet (`A = 0`, `B = 1`, ..., `Z = 25`) :
+Chaque lettre est représentée par sa position dans l'alphabet (`A = 0`, ..., `Z = 25`) :
 - **Chiffrement** :
   $$C_i = (M_i + K_j) \pmod{26}$$
 - **Déchiffrement** :
   $$M_i = (C_i - K_j) \pmod{26}$$
 
-où $M_i$ est le rang de la lettre du message clair, $K_j$ est le rang de la lettre courante de la clé (qui se répète en boucle sur la longueur de la clé), et $C_i$ est le rang de la lettre chiffrée.
+Conventions appliquées :
+- Tout le texte est mis en majuscules, les accents sont retirés (`é` $\to$ `E`) et les ligatures sont transformées (`œ` $\to$ `OE`, `æ` $\to$ `AE`).
+- Les espaces, chiffres et ponctuations sont recopiés tels quels.
+- La clé n'avance que sur les lettres de `A` à `Z`.
 
-#### Règles appliquées sur le texte
-- Tout le message est converti en majuscules.
-- Les accents sont retirés (`é` devient `E`, `à` devient `A`) et les ligatures sont transformées (`œ` devient `OE`, `æ` devient `AE`) pour que chaque lettre soit bien chiffrée sans décaler la clé pour le reste du message.
-- Les espaces, chiffres et signes de ponctuation sont recopiés tels quels.
-- **La clé n'avance que sur les lettres** : sur un espace, une apostrophe, une virgule ou un chiffre, on ne consomme pas de lettre de la clé.
+### 5. Casseur automatique de Vigenère
+- **Longueur $L$ connue** : on garde uniquement les lettres `A` à `Z`, on les répartit en $L$ colonnes (`1, 1+L, 1+2L...`, `2, 2+L...`, etc.). Dans chaque colonne, la lettre la plus fréquente correspond au `E` français chiffré. Le décalage vaut $(\text{lettre la plus fréquente} - E) \pmod{26}$, ce qui donne chaque lettre de la clé.
+- **Longueur $L$ inconnue ($L = 2$ à $10$)** : on teste chaque longueur de `2` à `10` et on mesure la proportion de mots français courants (`LE`, `LA`, `DE`, `ET`, `EST`, `DANS`, etc.). Le programme retient la plus petite longueur dépassant le seuil de 18 % et atteignant au moins 80 % du meilleur score obtenu.
 
 ---
 
-### 5. Casseur automatique de Vigenère
+### 6. RSA jouet (`cryptobox/rsa_jouet.py`)
 
-#### Cas 1 : La longueur $L$ de la clé est connue
-1. On ne garde que les lettres `A` à `Z` du texte chiffré (on ignore les espaces, retours à la ligne et ponctuations).
-2. On découpe les lettres en $L$ colonnes : les lettres `1, 1+L, 1+2L...` vont dans la colonne 1, les lettres `2, 2+L, 2+2L...` dans la colonne 2, etc. Ainsi, toutes les lettres d'une même colonne ont été chiffrées avec la même lettre de clé (comme un simple César).
-3. En français, la lettre la plus fréquente est le `E`. Dans chaque colonne, on repère donc la lettre qui apparaît le plus souvent : c'est un `E` chiffré.
-4. On calcule le décalage :
-   $$\text{décalage} = (\text{lettre la plus fréquente} - E) \pmod{26}$$
-   Ce décalage donne directement le rang de la lettre de la clé (`0 = A`, `1 = B`, etc.).
-5. On assemble les $L$ lettres obtenues pour former la clé, puis on déchiffre le texte complet pour vérifier qu'il est lisible.
+Tout le module RSA est codé **à la main**, sans bibliothèque RSA ni fonction `pow(m, e, n)` :
 
-#### Cas 2 : La longueur $L$ est inconnue ($L = 2$ à $10$)
-1. Pour chaque longueur possible $L$ de `2` à `10`, le programme utilise la méthode ci-dessus pour trouver une clé candidate et déchiffrer le texte.
-2. Pour savoir si le texte obtenu est du vrai français, il compte la proportion de mots français très courants (`LE`, `LA`, `LES`, `DE`, `DES`, `DU`, `UN`, `UNE`, `ET`, `EST`, `DANS`, `POUR`, etc.) parmi les mots du texte déchiffré.
-3. Un texte chiffré avec une clé de 8 lettres peut parfois produire quelques mots par hasard si on essaie $L = 4$ (autour de 10 % à 13 %). C'est pourquoi le programme exige un **seuil minimal de 18 % de mots courants**, et vérifie que le score atteint au moins **80 % du meilleur score observé**. Il choisit ensuite la plus petite longueur $L$ qui satisfait ces deux conditions.
+1. **Fabrication des clés** à partir de deux nombres premiers distincts $p$, $q$ et d'un exposant $e$ :
+   - $n = p \times q$
+   - $\varphi = (p - 1) \times (q - 1)$
+   - **Vérification de $e$** : une boucle teste tous les entiers de `2` à `e` et vérifie qu'aucun ne divise à la fois $e$ et $\varphi$.
+   - **Calcul de $d$** : une boucle essaie `d = 1, 2, 3...` jusqu'à ce que $(e \times d) \bmod \varphi = 1$.
+2. **Puissance modulaire à la main (`puissance_mod(m, e, n)`)** :
+   - On initialise `r = 1`, puis on répète `e` fois : `r = (r * m) % n`.
+3. **Chiffrement et déchiffrement** :
+   - Pour un nombre : $c = \text{puissance\_mod}(m, e, n)$ et $m = \text{puissance\_mod}(c, d, n)$.
+   - Pour un mot (avec $n > 25$) : chaque lettre est convertie selon `A = 0, B = 1, ..., Z = 25` et chiffrée séparément en un nombre.
+4. **Casser RSA (`casser_rsa(n, e)`)** :
+   - Comme $n$ est petit, le programme essaie les diviseurs `2, 3, 4...` jusqu'à trouver un diviseur $p$ de $n$, calcule $q = n / p$, puis recalcule $\varphi = (p - 1) \times (q - 1)$ et retrouve la clé privée $d$ pour déchiffrer le message.
+
+---
+
+### 7. Empreintes SHA-256 (`cryptobox/sha256_utils.py`)
+
+Ce module utilise la bibliothèque standard Python `hashlib` :
+- **Empreinte d'un texte** : convertit la chaîne en octets UTF-8 et calcule son empreinte SHA-256 hexadécimale sur 64 caractères.
+- **Empreinte d'un fichier** : lit le fichier en binaire par blocs de 64 Ko et met à jour le calcul SHA-256 (ce qui fonctionne aussi pour de gros fichiers).
+- **Comparaison de deux fichiers** : calcule l'empreinte SHA-256 des deux fichiers ; si les deux empreintes sont identiques, les fichiers sont **identiques**, sinon au moins un des deux a été **modifié**.
+- **Retrouver un mot de passe de 4 lettres majuscules** : génère toutes les combinaisons de `AAAA` à `ZZZZ` ($26^4 = 456\,976$ possibilités), calcule l'empreinte SHA-256 de chaque mot et s'arrête dès qu'une combinaison donne la même empreinte que celle recherchée.
 
 ---
 
@@ -104,19 +115,21 @@ où $M_i$ est le rang de la lettre du message clair, $K_j$ est le rang de la let
 
 ```text
 BIOMETRIE/
-├── cryptobox/                  # Modules Python codés à la main
+├── cryptobox/                  # Modules Python
 │   ├── __init__.py
 │   ├── utils.py                # Retrait des accents, transformation œ -> OE, æ -> AE
 │   ├── cesar.py                # Chiffre de César et force brute (25 clés)
 │   ├── substitution.py         # Chiffre par substitution monoalphabétique
 │   ├── transposition.py        # Transposition par colonnes
 │   ├── vigenere.py             # Chiffrement et déchiffrement de Vigenère
-│   └── casseur.py              # Casseur automatique (L connu et L inconnu)
+│   ├── casseur.py              # Casseur automatique de Vigenère (L connu et inconnu)
+│   ├── rsa_jouet.py            # RSA jouet codé à la main (sans pow) et factorisation
+│   └── sha256_utils.py         # Empreintes SHA-256 (texte, fichier, comparaison, force brute)
 ├── web/
 │   └── index.html              # Interface Web interactive
 ├── screenshots/                # Captures d'écran de l'application
 ├── web_server.py               # Serveur HTTP local (bibliothèque standard Python)
-├── cryptobox.py                # Point d'entrée principal (terminal et lanceur Web)
+├── cryptobox.py                # Menu terminal et lanceur de l'interface Web
 ├── solve_all.py                # Script de résolution des challenges
 ├── test_cryptobox.py           # Tests unitaires automatisés
 └── README.md                   # Documentation du projet
@@ -126,9 +139,12 @@ BIOMETRIE/
 
 ## Résultats obtenus (Groupe / Binôme 34)
 
-| Épreuve | Méthode / Paramètre | Résultat / Flag |
+| Épreuve | Paramètre / Méthode | Résultat / Flag |
 | :--- | :--- | :--- |
 | **TP 1 · Message 3 couches** | Transposition `PLUIE` $\to$ Substitution $\to$ César ($k = 10$) | `BSD{VAGABOND}` |
 | **TP 2 · Challenge 1 (Vigenère)** | Déchiffrement avec clé `SFMYUHWKCP` | `BSD{SVOZHZJV}` |
 | **TP 2 · Challenge 2 (Casseur)** | Analyse fréquentielle avec $L = 6$ | `BSD{TAPGNW}` |
-| **TP 2 · Bonus (L inconnue)** | Détection automatique ($L = 8$, 32,6 % de mots courants) | `PCFQEGAD` (`BSD{PCFQEGAD}`) |
+| **TP 2 · Bonus (L inconnue)** | Détection automatique ($L = 8$) | `PCFQEGAD` (`BSD{PCFQEGAD}`) |
+| **TP 3 · Flag RSA** | Clé privée $n = 8299$, $d = 6641$ | `DIQHPWXO` (`BSD{DIQHPWXO}`) |
+| **TP 3 · Flag casse RSA** | Factorisation $n = 7493 = 59 \times 127$, $e = 23$, $d = 1271$ | `RHFMCCWJ` (`BSD{RHFMCCWJ}`) |
+| **TP 3 · Bonus SHA-256** | Force brute `AAAA` $\to$ `ZZZZ` | `XUNK` (`BSD{XUNK}`) |
