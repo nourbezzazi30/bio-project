@@ -134,17 +134,3 @@ BIOMETRIE/
 ├── test_cryptobox.py           # Tests unitaires automatisés
 └── README.md                   # Documentation du projet
 ```
-
----
-
-## Résultats obtenus (Groupe / Binôme 34)
-
-| Épreuve | Paramètre / Méthode | Résultat / Flag |
-| :--- | :--- | :--- |
-| **TP 1 · Message 3 couches** | Transposition `PLUIE` $\to$ Substitution $\to$ César ($k = 10$) | `BSD{VAGABOND}` |
-| **TP 2 · Challenge 1 (Vigenère)** | Déchiffrement avec clé `SFMYUHWKCP` | `BSD{SVOZHZJV}` |
-| **TP 2 · Challenge 2 (Casseur)** | Analyse fréquentielle avec $L = 6$ | `BSD{TAPGNW}` |
-| **TP 2 · Bonus (L inconnue)** | Détection automatique ($L = 8$) | `PCFQEGAD` (`BSD{PCFQEGAD}`) |
-| **TP 3 · Flag RSA** | Clé privée $n = 8299$, $d = 6641$ | `DIQHPWXO` (`BSD{DIQHPWXO}`) |
-| **TP 3 · Flag casse RSA** | Factorisation $n = 7493 = 59 \times 127$, $e = 23$, $d = 1271$ | `RHFMCCWJ` (`BSD{RHFMCCWJ}`) |
-| **TP 3 · Bonus SHA-256** | Force brute `AAAA` $\to$ `ZZZZ` | `XUNK` (`BSD{XUNK}`) |
