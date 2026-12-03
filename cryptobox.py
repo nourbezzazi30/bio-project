@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-                        CRYPTOBOX PLATFORM // v3.0
-                     MAKHLOUFI & BEZZAZI — M2 BIOINFO
+                        CRYPTOBOX PLATFORM
+                     BEZZAZI & MAKHLOUFI — M2 BIOINFO
 =============================================================================
 Projet Cryptographie & Sécurité — Master 2 Bioinformatique
 Auteurs : MAKHLOUFI & BEZZAZI
@@ -47,7 +47,7 @@ BANNER = r"""
 \____/_/   \__, / .___/\__/\____/_____/\____/_/|_|  
           /____/_/                                  
 ============================================================
- MAKHLOUFI & BEZZAZI // MASTER 2 BIOINFORMATIQUE (v3.0)
+ BEZZAZI & MAKHLOUFI // MASTER 2 BIOINFORMATIQUE
  Plateforme Cryptographique Évolutive Multi-Séances
 ============================================================
 """

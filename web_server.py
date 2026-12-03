@@ -354,7 +354,7 @@ def demarrer_serveur_web(port=PORT, open_browser=True):
     httpd = http.server.HTTPServer(server_address, CryptoEngineRequestHandler)
     url = f"http://localhost:{port}"
     print(f"\n" + "="*70)
-    print(f" [★] MAKHLOUFI & BEZZAZI // CRYPTOBOX PLATFORM [v3.0] INITIALIZED")
+    print(f" [★] BEZZAZI & MAKHLOUFI // CRYPTOBOX PLATFORM INITIALIZED")
     print(f" [★] Master 2 Bioinformatique (Architecture Évolutive)")
     print(f" [★] Console URL: {url}")
     print(f" [★] Engine Status: ONLINE | Active Port: {port}", flush=True)
