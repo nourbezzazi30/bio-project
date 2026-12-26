@@ -372,14 +372,7 @@ Comparaison effectuée avec `python enquete/enquete.py` sur les **49 empreintes 
 
 ---
 
-## Points corrigés au fil des retours
 
-- **Ligature `œ` / `æ` dans Vigenère** : transformées en `OE` / `AE` avant le retrait des accents pour éviter de décaler la clé sur le reste d'un message contenant « cœur » ou des mots similaires.
-- **Seuil du casseur de Vigenère (`L` inconnue)** : relevé de `8 %` à **`18 %`** (et au moins **`80 %`** du meilleur score) afin d'éviter qu'un sous-multiple (`L = 4`) soit choisi à la place d'une vraie clé de `8` lettres.
-- **Théorie dans la documentation** : ajout des explications complètes sur la clé publique / privée et la sécurité de RSA, ainsi que sur le sens unique et l'effet avalanche de SHA-256 (avec un vrai exemple mesuré).
-- **Interface Web propre** : aucun chiffre inventé, aucun flag écrit en clair dans `web/index.html`, et ajout de la section **Biométrie** reliée au dossier `enquete/`.
-- **Erreurs simples et compatibilité Windows** : message `Fichier introuvable : '...'` en cas de chemin absent, et lecture/écriture Unicode des images pour OpenCV (`np.fromfile` + `cv2.imdecode` / `cv2.imencode`).
-- **Organisation en binôme** : tout le TP 4 est regroupé dans le dossier unique `enquete/` à partir de la base poussée sur GitHub (`enquete/enquete.py` et `enquete/README.md`).
 
 ---
 
