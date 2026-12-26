@@ -1,17 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-=============================================================================
-                        CRYPTOBOX PLATFORM
-                     BEZZAZI & MAKHLOUFI — M2 BIOINFO
-=============================================================================
-Projet Cryptographie & Sécurité — Master 2 Bioinformatique
-Auteurs : MAKHLOUFI & BEZZAZI
-Architecture modulaire et extensible :
-- César, Substitution, Transposition, Vigenère & Casseur
-- RSA jouet (codé à la main, sans pow) & factorisation
-- Empreintes SHA-256 (texte, fichier, comparaison, force brute 4 lettres)
-=============================================================================
+cryptobox.py - Point d'entrée du projet CryptoBox (Bezzazi & Makhloufi).
+Permet de lancer :
+- le menu interactif dans le terminal (sans argument)
+- l'interface Web locale (--web)
+- le script de résolution des challenges (--solve)
 """
 
 import sys
@@ -37,6 +31,7 @@ from cryptobox import (
     sha256_fichier,
     comparer_fichiers,
     retrouver_mot_de_passe_4_lettres,
+    mener_enquete_tp4,
 )
 
 BANNER = r"""
@@ -47,14 +42,14 @@ BANNER = r"""
 \____/_/   \__, / .___/\__/\____/_____/\____/_/|_|  
           /____/_/                                  
 ============================================================
- BEZZAZI & MAKHLOUFI // MASTER 2 BIOINFORMATIQUE
- Plateforme Cryptographique Évolutive Multi-Séances
+ BEZZAZI & MAKHLOUFI — CryptoBox
 ============================================================
 """
 
+# Affiche le menu principal du terminal
 def afficher_menu():
     print("\n" + "="*62)
-    print("      MAKHLOUFI & BEZZAZI // CRYPTOBOX OPERATIONS CONSOLE")
+    print("              BEZZAZI & MAKHLOUFI — CRYPTOBOX")
     print("="*62)
     print(" [1] Chiffre de César & Force brute (25 clés)")
     print(" [2] Substitution monoalphabétique")
@@ -63,11 +58,13 @@ def afficher_menu():
     print(" [5] Casseur automatique de Vigenère")
     print(" [6] RSA jouet (Clés, Chiffrer/Déchiffrer, Casser RSA)")
     print(" [7] Empreintes SHA-256 (Texte, Fichier, Comparaison, Force brute)")
-    print(" [8] Résolution complète des challenges")
-    print(" [9] Lancer la plateforme Web (Navigateur)")
+    print(" [8] Biométrie · Comparaison d'empreintes & Enquête")
+    print(" [9] Résolution complète des challenges")
+    print(" [10] Lancer la plateforme Web (Navigateur)")
     print(" [0] Quitter")
     print("="*62)
 
+# Sous-menu César : chiffrer, déchiffrer ou tester les 25 décalages possibles
 def menu_cesar():
     print("\n--- CHIFFRE DE CÉSAR ---")
     print("1. Chiffrer")
@@ -87,6 +84,7 @@ def menu_cesar():
         for k, text in brute_force_cesar(msg).items():
             print(f"  k = {k:2d} : {text}")
 
+# Sous-menu Substitution (clé de 26 lettres sans doublon)
 def menu_substitution():
     print("\n--- SUBSTITUTION MONOALPHABÉTIQUE ---")
     print("1. Chiffrer")
@@ -100,6 +98,7 @@ def menu_substitution():
     except Exception as e:
         print(f"[ERREUR] {e}")
 
+# Sous-menu Transposition par colonnes (complète avec des X si besoin)
 def menu_transposition():
     print("\n--- TRANSPOSITION PAR COLONNES ---")
     print("1. Chiffrer")
@@ -113,6 +112,7 @@ def menu_transposition():
     except Exception as e:
         print(f"[ERREUR] {e}")
 
+# Sous-menu Vigenère (garde espaces/chiffres/ponctuation et gère œ -> OE)
 def menu_vigenere():
     print("\n--- CHIFFRE DE VIGENÈRE ---")
     print("1. Chiffrer")
@@ -126,6 +126,7 @@ def menu_vigenere():
     except Exception as e:
         print(f"[ERREUR] {e}")
 
+# Sous-menu casseur automatique de Vigenère (L connu ou cherché entre 2 et 10)
 def menu_casseur():
     print("\n--- CASSEUR DE VIGENÈRE ---")
     print("1. Longueur de clé L connue")
@@ -149,6 +150,7 @@ def menu_casseur():
     except Exception as e:
         print(f"[ERREUR] {e}")
 
+# Sous-menu RSA jouet (tout est calculé à la main, sans pow())
 def menu_rsa():
     print("\n--- RSA JOUET (CODÉ À LA MAIN) ---")
     print("1. Fabriquer les clés (p, q, e)")
@@ -197,6 +199,7 @@ def menu_rsa():
     except Exception as ex:
         print(f"[ERREUR] {ex}")
 
+# Sous-menu SHA-256 : hachage texte/fichier, comparaison et force brute 4 lettres
 def menu_sha256():
     print("\n--- EMPREINTES SHA-256 ---")
     print("1. Empreinte SHA-256 d'un texte")
@@ -225,16 +228,45 @@ def menu_sha256():
                 print(f"-> Mot de passe retrouvé : {mdp}")
             else:
                 print("-> Aucun mot de passe de 4 lettres majuscules ne correspond.")
+    except FileNotFoundError as ex:
+        print(ex)
     except Exception as ex:
         print(f"[ERREUR] {ex}")
 
+# Sous-menu Biométrie (TP 4) : compare une trace avec un dossier d'empreintes
+def menu_biometrie():
+    print("\n--- BIOMÉTRIE : EMPREINTES DIGITALES & ENQUÊTE ---")
+    chemin_trace = input("Chemin de l'image trace (ex: enquete/trace_team34.png) : ").strip()
+    dossier = input("Dossier des suspects (ex: enquete/suspects) : ").strip()
+    seuil_str = input("Seuil de similarité (Entrée pour 0.60) : ").strip()
+    seuil = float(seuil_str) if seuil_str else 0.60
+    msg = input("Message Vigenère à déchiffrer si coupable trouvé (optionnel) : ").strip()
+    try:
+        analyse = mener_enquete_tp4(chemin_trace, dossier, msg, seuil=seuil)
+        print("\nScores calculés (ordre décroissant) :")
+        for item in analyse["resultats"]:
+            etat = "COUPABLE" if item["est_coupable"] else "non"
+            print(f"  {item['fichier']:28s} | Clé: {item['cle']:10s} | Score: {item['score']:.4f} | {etat}")
+        if analyse["coupable_trouve"]:
+            m = analyse["meilleur"]
+            print(f"\n[+] Coupable : {m['fichier']} (clé {m['cle']}, score {m['score']:.4f})")
+            if msg:
+                print(f"[+] Message déchiffré : {analyse['message_dechiffre']}")
+        else:
+            print("\n[-] Aucun score > seuil : INCONNU")
+    except FileNotFoundError as ex:
+        print(ex)
+    except Exception as ex:
+        print(f"[ERREUR] {ex}")
+
+# Boucle principale du mode terminal
 def lancer_interactif():
     print(BANNER)
     while True:
         afficher_menu()
-        choix = input("Sélectionnez une option (0-9) : ").strip()
+        choix = input("Sélectionnez une option (0-10) : ").strip()
         if choix == "0":
-            print("\nFermeture de CryptoBox (Makhloufi & Bezzazi).\n")
+            print("\nFermeture de CryptoBox (Bezzazi & Makhloufi).\n")
             break
         elif choix == "1":
             menu_cesar()
@@ -251,14 +283,17 @@ def lancer_interactif():
         elif choix == "7":
             menu_sha256()
         elif choix == "8":
+            menu_biometrie()
+        elif choix == "9":
             import solve_all
             solve_all.resoudre_tout()
-        elif choix == "9":
+        elif choix == "10":
             import web_server
             web_server.demarrer_serveur_web()
         else:
             print("Choix invalide, veuillez réessayer.")
 
+# On gère les options rapides (--web, --solve, --help) sinon on ouvre le menu
 def main():
     if len(sys.argv) > 1:
         if sys.argv[1] in ("--solve", "-s", "--solve-all", "solve"):

@@ -1,3 +1,4 @@
+import base64
 import http.server
 import json
 import urllib.parse
@@ -6,6 +7,7 @@ import os
 import sys
 import time
 from typing import Any, Dict
+import cv2
 
 from cryptobox import (
     chiffrer_cesar,
@@ -27,17 +29,72 @@ from cryptobox import (
     casser_et_dechiffrer_rsa,
     sha256_texte,
     retrouver_mot_de_passe_4_lettres,
+    charger_image_gris,
+    decoder_image_octets_gris,
+    analyser_correspondance,
+    extraire_cle_depuis_nom,
+    annoter_empreinte,
+    comparer_dossier_suspects,
+    extraire_code_phrase,
 )
 import solve_all
 
 PORT = 8000
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 
+
+# Regroupe la mise en forme JSON de la réponse biométrie (évite de dupliquer le bloc entre les deux routes)
+def _formater_reponse_biometrie(
+    seuil: float,
+    liste_propre: list,
+    meilleur_entry: Dict[str, Any],
+    meilleur_emp,
+    loc_reduit,
+    taille_centre_reduit,
+    message_chiffre: str,
+) -> Dict[str, Any]:
+    coupable_trouve = meilleur_entry["est_coupable"]
+    texte_dechiffre = None
+    code = "INCONNU"
+    annotated_b64 = None
+
+    if coupable_trouve:
+        if message_chiffre.strip():
+            texte_dechiffre = dechiffrer_vigenere(message_chiffre, meilleur_entry["cle"])
+            code = extraire_code_phrase(texte_dechiffre) or texte_dechiffre
+        else:
+            code = meilleur_entry["cle"]
+        ann = annoter_empreinte(
+            meilleur_emp,
+            meilleur_entry["score"],
+            meilleur_entry["angle"],
+            loc_reduit,
+            taille_centre_reduit,
+            label=meilleur_entry["cle"],
+        )
+        _, buf = cv2.imencode(".png", ann)
+        annotated_b64 = "data:image/png;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+    return {
+        "status": "SUCCESS",
+        "seuil": seuil,
+        "coupable_trouve": coupable_trouve,
+        "meilleur": meilleur_entry,
+        "resultats": liste_propre,
+        "message_dechiffre": texte_dechiffre,
+        "code": code,
+        "annotated_b64": annotated_b64,
+    }
+
+
+# Petit serveur HTTP fait avec la bibliothèque standard Python :
+# il sert le dossier web/ et répond aux requêtes JSON de l'interface (surtout pour OpenCV).
 class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=WEB_DIR, **kwargs)
 
     def do_POST(self):
+        # On récupère le chemin demandé et on lit le corps JSON envoyé par la page Web
         url_path = urllib.parse.urlparse(self.path).path
         content_length = int(self.headers.get('Content-Length', 0))
         post_body = self.rfile.read(content_length).decode('utf-8')
@@ -52,20 +109,17 @@ class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
         response_data: Dict[str, Any] = {}
         
         try:
-            # 1. Pipeline Multi-Couches (Déchiffrement chaîné)
+            # 1. Déchiffrement en 3 couches (Transposition -> Substitution -> César)
             if url_path in ("/api/pipeline/execute", "/api/solve_challenges"):
                 msg = data.get("ciphertext", "ZXCXCYREIF")
                 key_transp = data.get("transp_key", "PLUIE")
                 key_sub = data.get("sub_key", "QVPOARBTNLCZJFWKIMUHXDGYES")
                 
-                # Étape 1 : Inversion Transposition
+                # On retire les couches dans l'ordre inverse du chiffrement
                 step1_transp = dechiffrer_transposition(msg, key_transp)
-                # Étape 2 : Inversion Substitution
                 step2_sub = dechiffrer_substitution(step1_transp, key_sub)
-                # Étape 3 : Dérivation César (Exhaustive search)
                 candidates = brute_force_cesar(step2_sub)
                 
-                # Analyse de validité linguistique sur les candidats
                 best_k = 10
                 best_text = candidates.get(best_k, "")
                 token = best_text[:8]
@@ -262,62 +316,83 @@ class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
                 pwd = retrouver_mot_de_passe_4_lettres(target_hash)
                 response_data = {"status": "SUCCESS", "password": pwd, "found": pwd is not None}
 
-            # Route de rétro-compatibilité
-            elif url_path == "/api/cesar":
-                action = data.get("action", "chiffrer")
-                msg = data.get("message", "")
-                k = int(data.get("k", 3))
-                if action == "chiffrer":
-                    response_data = {"result": chiffrer_cesar(msg, k)}
-                elif action == "dechiffrer":
-                    response_data = {"result": dechiffrer_cesar(msg, k)}
-                elif action == "brute_force":
-                    response_data = {"result": brute_force_cesar(msg)}
+            # 12. Biométrie : reçoit la trace et les suspects envoyés en base64 depuis la page Web
+            elif url_path == "/api/biometrie/analyser":
+                trace_b64 = str(data.get("trace_b64", ""))
+                # On enlève le préfixe "data:image/png;base64," avant de décoder
+                if "," in trace_b64:
+                    trace_b64 = trace_b64.split(",", 1)[1]
+                trace_img = decoder_image_octets_gris(base64.b64decode(trace_b64))
+                seuil = float(data.get("seuil", 0.60))
+                message_chiffre = str(data.get("message_chiffre", ""))
+                suspects = data.get("suspects", [])
+                if not suspects:
+                    raise ValueError("Aucune empreinte suspecte fournie.")
 
-            elif url_path == "/api/substitution":
-                action = data.get("action", "chiffrer")
-                msg = data.get("message", "")
-                cle = data.get("cle", "")
-                if action == "chiffrer":
-                    response_data = {"result": chiffrer_substitution(msg, cle)}
-                else:
-                    response_data = {"result": dechiffrer_substitution(msg, cle)}
+                resultats = []
+                meilleur_emp = None
 
-            elif url_path == "/api/transposition":
-                action = data.get("action", "chiffrer")
-                msg = data.get("message", "")
-                mot_cle = data.get("mot_cle", "")
-                if action == "chiffrer":
-                    response_data = {"result": chiffrer_transposition(msg, mot_cle)}
-                else:
-                    response_data = {"result": dechiffrer_transposition(msg, mot_cle)}
-
-            elif url_path == "/api/vigenere":
-                action = data.get("action", "chiffrer")
-                msg = data.get("message", "")
-                cle = data.get("cle", "")
-                if action == "chiffrer":
-                    response_data = {"result": chiffrer_vigenere(msg, cle)}
-                else:
-                    response_data = {"result": dechiffrer_vigenere(msg, cle)}
-
-            elif url_path == "/api/casseur":
-                mode = data.get("mode", "longueur_connue")
-                texte = data.get("texte", "")
-                if mode == "longueur_connue":
-                    L = int(data.get("L", 6))
-                    cle, dec = casser_vigenere_longueur_connue(texte, L)
-                    response_data = {"cle": cle, "texte_dechiffre": dec, "flag": f"BSD{{{cle}}}"}
-                else:
-                    L_opt, cle_opt, dec_opt, rapport = casser_vigenere_longueur_inconnue(texte, 2, 10)
-                    rapport_json = {str(k): {"cle": v[0], "score": round(v[1] * 100, 2)} for k, v in rapport.items()}
-                    response_data = {
-                        "longueur_retenue": L_opt,
-                        "cle": cle_opt,
-                        "texte_dechiffre": dec_opt,
-                        "rapport": rapport_json,
-                        "flag": f"BSD{{{cle_opt}}}"
+                # On compare la trace avec chaque image suspecte envoyée
+                for item in suspects:
+                    nom = str(item.get("name", "suspect.png"))
+                    cle = str(item.get("key") or extraire_cle_depuis_nom(nom)).upper()
+                    img_b64 = str(item.get("data_b64", ""))
+                    if "," in img_b64:
+                        img_b64 = img_b64.split(",", 1)[1]
+                    emp_img = decoder_image_octets_gris(base64.b64decode(img_b64))
+                    sc, angle, loc, taille = analyser_correspondance(trace_img, emp_img)
+                    entry = {
+                        "fichier": nom,
+                        "cle": cle,
+                        "score": round(sc, 4),
+                        "angle": angle,
+                        "est_coupable": sc > seuil,
                     }
+                    resultats.append((entry, emp_img, loc, taille))
+
+                resultats.sort(key=lambda x: x[0]["score"], reverse=True)
+                liste_propre = [x[0] for x in resultats]
+                meilleur_entry, meilleur_emp, best_loc, best_taille = resultats[0]
+                response_data = _formater_reponse_biometrie(
+                    seuil,
+                    liste_propre,
+                    meilleur_entry,
+                    meilleur_emp,
+                    best_loc,
+                    best_taille,
+                    message_chiffre,
+                )
+
+            # 13. Biométrie : Analyse directe du dossier local enquete/
+            elif url_path == "/api/biometrie/dossier_local":
+                base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "enquete")
+                chemin_trace = os.path.join(base_dir, "trace_team34.png")
+                dossier_suspects = os.path.join(base_dir, "suspects")
+                seuil = float(data.get("seuil", 0.60))
+                message_chiffre = str(data.get("message_chiffre", ""))
+
+                analyse = comparer_dossier_suspects(chemin_trace, dossier_suspects, seuil=seuil)
+                liste_propre = [
+                    {
+                        "fichier": r["fichier"],
+                        "cle": r["cle"],
+                        "score": round(r["score"], 4),
+                        "angle": r["angle"],
+                        "est_coupable": r["est_coupable"],
+                    }
+                    for r in analyse["resultats"]
+                ]
+                m_full = analyse["meilleur"]
+                emp_meilleur = charger_image_gris(m_full["chemin"]) if analyse["coupable_trouve"] else None
+                response_data = _formater_reponse_biometrie(
+                    seuil,
+                    liste_propre,
+                    liste_propre[0],
+                    emp_meilleur,
+                    m_full["loc_reduit"],
+                    m_full["taille_centre_reduit"],
+                    message_chiffre,
+                )
 
             else:
                 self.send_error_response("Point d'accès non trouvé", 404)
@@ -341,9 +416,11 @@ class CryptoEngineRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json_response({"status": "ERROR", "error": message}, status)
 
 def demarrer_serveur_web(port=PORT, open_browser=True):
-    print("INITIALIZING CRYPTOBOX SERVER...", flush=True)
+    """Lance le serveur local sur le premier port libre à partir de 8000."""
+    print("Démarrage du serveur CryptoBox...", flush=True)
     os.makedirs(WEB_DIR, exist_ok=True)
     import socket
+    # Si le port 8000 est déjà pris, on essaie 8001, 8002, etc.
     while True:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             if s.connect_ex(('127.0.0.1', port)) != 0:
@@ -354,8 +431,7 @@ def demarrer_serveur_web(port=PORT, open_browser=True):
     httpd = http.server.HTTPServer(server_address, CryptoEngineRequestHandler)
     url = f"http://localhost:{port}"
     print(f"\n" + "="*70)
-    print(f" [★] BEZZAZI & MAKHLOUFI // CRYPTOBOX PLATFORM INITIALIZED")
-    print(f" [★] Master 2 Bioinformatique (Architecture Évolutive)")
+    print(f" [★] BEZZAZI & MAKHLOUFI // CRYPTOBOX")
     print(f" [★] Console URL: {url}")
     print(f" [★] Engine Status: ONLINE | Active Port: {port}", flush=True)
     print("="*70 + "\n", flush=True)

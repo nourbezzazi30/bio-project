@@ -1,90 +1,119 @@
 #!/usr/bin/env python3
 """
-enquete.py - Comparaison d'empreintes digitales (TP Enquête BSD)
-Usage :
-    python enquete.py trace.png dossier_empreintes/
+enquete.py - Comparaison d'empreintes digitales (TP Enquête BSD - Team 34)
+
+Exemples d'utilisation :
+    python enquete/enquete.py
+    python enquete/enquete.py enquete/trace_team34.png enquete/suspects/
+    python enquete/enquete.py trace.png dossier_empreintes/ --message "MESSAGE CHIFFRE"
 """
 
-import cv2
+import argparse
+import glob
 import os
 import sys
-import glob
+
+# Permet d'importer nos modules communs depuis la racine du dépôt (évite de dupliquer le code)
+RACINE_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if RACINE_PROJET not in sys.path:
+    sys.path.insert(0, RACINE_PROJET)
+
+from cryptobox.biometrie import (
+    analyser_correspondance,
+    charger_image_gris,
+    extraire_cle_depuis_nom,
+    score_empreinte,
+)
+from cryptobox.vigenere import dechiffrer_vigenere
+
+DOSSIER_SCRIPT = os.path.dirname(os.path.abspath(__file__))
+TRACE_DEFAUT = os.path.join(DOSSIER_SCRIPT, "trace_team34.png")
+DOSSIER_DEFAUT = os.path.join(DOSSIER_SCRIPT, "suspects")
+
+MESSAGE_TEAM34 = (
+    "FDBVVD QRGLLCI : JR KUHQ DSWTW UM QSVIHYI\n"
+    "UYZPLZ. AZWBCV KZZJRH : YVCD W NKHG KCS. YT\n"
+    "FVLP CFI DYBTAUPXA."
+)
+
+
+def extraire_cle(nom_fichier):
+    """Raccourci vers extraire_cle_depuis_nom() dans cryptobox/biometrie.py."""
+    return extraire_cle_depuis_nom(nom_fichier)
+
 
 def score(trace, empreinte):
-    """Calcule le meilleur score de corrélation entre la trace et une empreinte."""
-    t = cv2.resize(trace, None, fx=0.5, fy=0.5)
-    e = cv2.resize(empreinte, None, fx=0.5, fy=0.5)
-    h, w = t.shape
-    meilleur = -1.0
-
-    for angle in range(-60, 61, 3):
-        M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1)
-        r = cv2.warpAffine(t, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
-        centre = r[h // 4 : 3 * h // 4, w // 4 : 3 * w // 4]
-        res = cv2.matchTemplate(e, centre, cv2.TM_CCOEFF_NORMED)
-        meilleur = max(meilleur, float(res.max()))
-
-    return meilleur
+    """Raccourci vers score_empreinte() dans cryptobox/biometrie.py."""
+    return score_empreinte(trace, empreinte)
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("Usage : python enquete.py <trace.png> <dossier_empreintes/>")
+    parser = argparse.ArgumentParser(description="Comparaison d'empreintes digitales (TP Enquête)")
+    parser.add_argument("trace", nargs="?", default=TRACE_DEFAUT, help="Chemin vers la trace PNG/JPG")
+    parser.add_argument("dossier", nargs="?", default=DOSSIER_DEFAUT, help="Dossier contenant les empreintes")
+    parser.add_argument("--seuil", type=float, default=0.60, help="Seuil de décision (défaut : 0.60)")
+    parser.add_argument("--message", default=MESSAGE_TEAM34, help="Message Vigenère à déchiffrer si coupable trouvé")
+    args = parser.parse_args()
+
+    # Chargement de la trace (compatible accents / '·' sous Windows)
+    try:
+        trace = charger_image_gris(args.trace)
+    except (FileNotFoundError, ValueError) as ex:
+        print(ex)
         sys.exit(1)
 
-    trace_path = sys.argv[1]
-    dossier = sys.argv[2]
-
-    # Chargement de la trace
-    trace = cv2.imread(trace_path, 0)
-    if trace is None:
-        print(f"Erreur : impossible de lire la trace '{trace_path}'")
+    if not os.path.isdir(args.dossier):
+        print(f"Dossier introuvable : '{args.dossier}'.")
         sys.exit(1)
 
-    # Récupération de toutes les empreintes
+    # Récupération de toutes les empreintes du dossier (y compris sous-dossiers)
     patterns = ["*.png", "*.jpg", "*.jpeg", "*.PNG", "*.JPG"]
     fichiers = []
     for p in patterns:
-        fichiers.extend(glob.glob(os.path.join(dossier, p)))
-        fichiers.extend(glob.glob(os.path.join(dossier, "**", p), recursive=True))
-
+        fichiers.extend(glob.glob(os.path.join(args.dossier, p)))
+        fichiers.extend(glob.glob(os.path.join(args.dossier, "**", p), recursive=True))
     fichiers = sorted(set(fichiers))
 
     if not fichiers:
-        print(f"Aucune empreinte trouvée dans '{dossier}'")
+        print(f"Aucune empreinte trouvée dans '{args.dossier}'.")
         sys.exit(1)
-
-    print(f"{'Score':>7}  {'Clé':<15}  Fichier")
-    print("-" * 50)
 
     resultats = []
     for f in fichiers:
-        emp = cv2.imread(f, 0)
-        if emp is None:
+        try:
+            emp = charger_image_gris(f)
+        except (FileNotFoundError, ValueError):
             continue
-        s = score(trace, emp)
-        nom = os.path.splitext(os.path.basename(f))[0]
-        resultats.append((s, nom, f))
-        print(f"{s:7.3f}  {nom:<15}  {os.path.basename(f)}")
+        s, angle, _, _ = analyser_correspondance(trace, emp)
+        cle = extraire_cle(f)
+        resultats.append((s, angle, cle, os.path.basename(f)))
 
-    # Tri décroissant
+    if not resultats:
+        print("Aucune image exploitable trouvée.")
+        sys.exit(1)
+
+    # Tri décroissant par score
     resultats.sort(reverse=True, key=lambda x: x[0])
 
-    print("\n" + "=" * 50)
-    print("TOP 10 :")
-    for s, nom, _ in resultats[:10]:
-        print(f"  {s:.3f}  →  {nom}")
+    print(f"Analyse de {len(resultats)} empreinte(s) | Seuil : {args.seuil:.2f}")
+    print("=" * 68)
+    print(f"{'Rang':>4}  {'Score':>7}  {'Angle':>6}  {'Clé':<12}  Fichier")
+    print("-" * 68)
+    for rang, (s, angle, cle, nom_fichier) in enumerate(resultats, start=1):
+        print(f"{rang:4d}  {s:7.4f}  {angle:+5d}°  {cle:<12}  {nom_fichier}")
 
-    meilleur_score = resultats[0][0] if resultats else 0
-    seuil = 0.60
+    meilleur_score, meilleur_angle, meilleure_cle, meilleur_fichier = resultats[0]
 
-    print("\n" + "=" * 50)
-    if meilleur_score > seuil:
-        coupable = resultats[0][1]
-        print(f"Coupable trouvé : {coupable} (score = {meilleur_score:.3f})")
-        print(f"→ Utilise la clé « {coupable} » pour déchiffrer le message Vigenère.")
+    print("\n" + "=" * 68)
+    # Si aucun score ne dépasse le seuil (0.60), piège du faux doigt -> INCONNU
+    if meilleur_score > args.seuil:
+        print(f"Coupable trouvé : {meilleur_fichier} (clé = {meilleure_cle}, score = {meilleur_score:.4f}, angle = {meilleur_angle:+d}°)")
+        if args.message.strip():
+            texte_clair = dechiffrer_vigenere(args.message, meilleure_cle)
+            print(f"Message déchiffré :\n{texte_clair}")
     else:
-        print(f"Aucun score > {seuil} : réponse = INCONNU")
+        print(f"Meilleur score : {meilleur_score:.4f} ({meilleure_cle}, {meilleur_angle:+d}°)")
+        print(f"Aucun score > {args.seuil:.2f} : piège du faux doigt -> réponse = INCONNU")
 
 
 if __name__ == "__main__":

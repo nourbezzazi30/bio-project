@@ -3,45 +3,43 @@ from typing import Dict, Tuple
 from .utils import clean_for_tp1
 from .vigenere import dechiffrer_vigenere
 
-# Mots français très fréquents pour l'évaluation de lisibilité
+# Liste de petits mots très courants en français pour reconnaître un texte lisible
 MOTS_FREQUENTS_FR = {
     "LE", "LA", "LES", "DE", "DES", "DU", "UN", "UNE", "ET", "EST",
     "EN", "QUE", "QUI", "DANS", "POUR", "PAS", "SUR", "CE", "CETTE",
     "PAR", "SON", "SA", "SES", "AVEC", "NE", "SE", "AU", "AUX"
 }
 
-# Seuil minimal de mots français courants pour considérer un texte comme lisible (18 %)
+# On a remonté ce seuil à 18 % après la remarque du prof (8 % était trop bas :
+# sur une clé de 8 lettres, le programme choisissait parfois L = 4 par erreur)
 SEUIL_LISIBILITE = 0.18
-# Ratio minimal par rapport au meilleur score (évite qu'un sous-multiple partiel comme L=4
-# ne soit retenu à la place de L=8)
+# En plus, on demande d'être proche du meilleur score (au moins 80 %) pour écarter les sous-multiples
 RATIO_MEILLEUR_SCORE = 0.80
 
 
 def casser_vigenere_longueur_connue(texte_chiffre: str, L: int) -> Tuple[str, str]:
     """
-    Casseur de Vigenère (longueur L connue) :
-    1. Garder seulement les lettres du texte chiffré (retours à la ligne, espaces et ponctuation ne comptent pas).
-    2. Découper en L colonnes : lettres 1, 1+L, 1+2L… dans la col 1, etc.
-    3. Dans chaque colonne, trouver la lettre la plus fréquente : c'est un E chiffré.
-    4. Décalage = cette lettre - E (si négatif, ajouter 26). La lettre de clé est de rang décalage (A=0, B=1...).
-    5. Assembler les L lettres : c'est la clé.
-
-    Renvoie (cle_trouvee, texte_dechiffre).
+    Retrouve la clé de Vigenère quand sa longueur L est connue :
+    on découpe en L colonnes, on prend la lettre la plus fréquente de chaque colonne
+    et on suppose que c'est un 'E' chiffré.
     """
     if L <= 0:
         raise ValueError("La longueur de la clé L doit être un entier strictement positif.")
 
+    # Les espaces et la ponctuation ne comptent pas pour la position dans la clé
     lettres = list(clean_for_tp1(texte_chiffre))
     if not lettres:
         raise ValueError("Le texte ne contient aucune lettre.")
 
     cle_lettres = []
     for col_idx in range(L):
+        # Une colonne sur L a été chiffrée avec exactement la même lettre de clé
         colonne = [lettres[i] for i in range(col_idx, len(lettres), L)]
         if not colonne:
             continue
         compteur = Counter(colonne)
         lettre_plus_freq, _ = compteur.most_common(1)[0]
+        # En français E est la lettre la plus fréquente : le décalage donne la lettre de clé
         decalage = (ord(lettre_plus_freq) - ord('E')) % 26
         lettre_cle = chr(ord('A') + decalage)
         cle_lettres.append(lettre_cle)
@@ -52,9 +50,7 @@ def casser_vigenere_longueur_connue(texte_chiffre: str, L: int) -> Tuple[str, st
 
 
 def score_lisibilite_francais(texte: str) -> float:
-    """
-    Calcule la proportion de mots français très fréquents dans le texte déchiffré.
-    """
+    """Renvoie la part de mots français courants (entre 0 et 1) dans un texte déchiffré."""
     mots = "".join(c if ('A' <= c <= 'Z' or c == ' ') else ' ' for c in texte.upper()).split()
     if not mots:
         return 0.0
@@ -66,12 +62,8 @@ def casser_vigenere_longueur_inconnue(
     texte_chiffre: str, min_l: int = 2, max_l: int = 10
 ) -> Tuple[int, str, str, Dict[int, Tuple[str, float]]]:
     """
-    Casseur automatique de Vigenère (longueur inconnue) :
-    Teste les longueurs L de min_l à max_l (par défaut 2 à 10).
-    Retient la plus petite longueur produisant un texte lisible en français
-    (score >= 18 % et >= 80 % du meilleur score observé).
-
-    Renvoie (meilleure_longueur, meilleure_cle, texte_dechiffre, rapport_essais).
+    Teste toutes les longueurs L de min_l à max_l (2 à 10 par défaut) et garde
+    la plus petite qui donne un texte vraiment lisible en français.
     """
     rapport: Dict[int, Tuple[str, float]] = {}
     essais = []
@@ -90,8 +82,7 @@ def casser_vigenere_longueur_inconnue(
             meilleure_L = L
             meilleure_cle = cle
 
-    # La bonne longueur est la plus petite qui donne un texte vraiment lisible
-    # (score >= SEUIL_LISIBILITE et proche du meilleur score pour écarter les sous-multiples partiels)
+    # On garde la plus petite longueur qui passe le seuil ET qui reste proche du meilleur score
     seuil_effectif = max(SEUIL_LISIBILITE, RATIO_MEILLEUR_SCORE * meilleur_score)
     candidats_lisibles = [
         item for item in essais if item[3] >= seuil_effectif
@@ -102,5 +93,6 @@ def casser_vigenere_longueur_inconnue(
         choix_L, choix_cle, choix_dec, _ = candidats_lisibles[0]
         return choix_L, choix_cle, choix_dec, rapport
 
+    # Si aucun L ne passe le seuil (ex: texte trop court), on renvoie quand même le meilleur essai
     texte_dec = dechiffrer_vigenere(texte_chiffre, meilleure_cle)
     return meilleure_L, meilleure_cle, texte_dec, rapport

@@ -1,6 +1,8 @@
 import os
 import tempfile
 import unittest
+import cv2
+import numpy as np
 from cryptobox import (
     chiffrer_cesar,
     dechiffrer_cesar,
@@ -25,10 +27,16 @@ from cryptobox import (
     sha256_fichier,
     comparer_fichiers,
     retrouver_mot_de_passe_4_lettres,
+    charger_image_gris,
+    score_empreinte,
+    comparer_dossier_suspects,
+    mener_enquete_tp4,
+    extraire_cle_depuis_nom,
 )
 from solve_all import TEXTE_CASSEUR_TP2, TEXTE_BONUS_TP2
 
 class TestCryptoBox(unittest.TestCase):
+    """Tests unitaires sur tous les modules (exemples de l'énoncé + cas pièges)."""
     
     # -----------------------------
     # TESTS TP 1 : EXEMPLES DU SUJET
@@ -191,6 +199,7 @@ class TestCryptoBox(unittest.TestCase):
         )
 
     def test_sha256_comparaison_fichiers(self):
+        # On crée 3 fichiers temporaires (2 identiques, 1 modifié) pour tester l'effet avalanche
         with tempfile.TemporaryDirectory() as tmp:
             f1 = os.path.join(tmp, "a.txt")
             f2 = os.path.join(tmp, "b.txt")
@@ -216,6 +225,69 @@ class TestCryptoBox(unittest.TestCase):
             "05c4cf9ff0a9d9212bee3d8002026830116debd54640197b4d004655ca2554dd"
         )
         self.assertEqual(mdp, "XUNK")
+
+    def test_sha256_fichier_introuvable_message_simple(self):
+        # Vérifie qu'on affiche bien un message clair quand le fichier n'existe pas
+        with self.assertRaises(FileNotFoundError) as ctx:
+            sha256_fichier("fichier_qui_nexiste_pas_123.txt")
+        self.assertIn("Fichier introuvable", str(ctx.exception))
+
+    # -----------------------------
+    # TESTS TP 4 : BIOMETRIE EMPREINTES
+    # -----------------------------
+    def test_biometrie_match_avec_rotation_et_vigenere(self):
+        # Vérifie que la trace extraite d'une empreinte (et tournée de 18 degrés)
+        # retrouve bien l'empreinte d'origine avec score > 0.60 et déchiffre Vigenère.
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "enquete")
+        emp_path = os.path.join(base_dir, "suspects", "Team35_ORCHIDEE.png")
+        emp = charger_image_gris(emp_path)
+        self.assertIsNotNone(emp)
+
+        # Créer une trace simulée issue du centre de Team35 tournée de 18°
+        h, w = emp.shape
+        patch = emp[40:h - 40, 20:w - 20]
+        ph, pw = patch.shape
+        M = cv2.getRotationMatrix2D((pw / 2, ph / 2), 18, 1)
+        trace_rot = cv2.warpAffine(patch, M, (pw, ph), borderMode=cv2.BORDER_REPLICATE)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            trace_file = os.path.join(tmp, "trace_test.png")
+            cv2.imwrite(trace_file, trace_rot)
+            ct = chiffrer_vigenere("BRAVO ENQUETE REUSSIE. LE CODE EST BIOMETRIE.", "ORCHIDEE")
+            res = mener_enquete_tp4(trace_file, os.path.join(base_dir, "suspects"), ct, seuil=0.60)
+            self.assertTrue(res["coupable_trouve"])
+            self.assertEqual(res["meilleur"]["cle"], "ORCHIDEE")
+            self.assertGreater(res["meilleur"]["score"], 0.60)
+            self.assertEqual(res["code"], "BIOMETRIE")
+
+    def test_biometrie_faux_doigt_inconnu(self):
+        # La trace Team 34 comparée aux suspects officiels ne dépasse pas 0.60 -> INCONNU.
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "enquete")
+        res = mener_enquete_tp4(
+            os.path.join(base_dir, "trace_team34.png"),
+            os.path.join(base_dir, "suspects"),
+            "FDBVVD QRGLLCI",
+            seuil=0.60,
+        )
+        self.assertFalse(res["coupable_trouve"])
+        self.assertEqual(res["code"], "INCONNU")
+        self.assertEqual(res["nb_suspects"], 49)
+        self.assertEqual(extraire_cle_depuis_nom("Team 21 · clé AMANDE.png"), "AMANDE")
+
+    def test_enquete_script_coherent_avec_module(self):
+        # Vérifie que le script enquete/enquete.py donne bien le même score que cryptobox/biometrie.py
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "enquete_script",
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "enquete", "enquete.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "enquete")
+        trace = charger_image_gris(os.path.join(base_dir, "trace_team34.png"))
+        emp = charger_image_gris(os.path.join(base_dir, "suspects", "Team35_ORCHIDEE.png"))
+        self.assertAlmostEqual(mod.score(trace, emp), score_empreinte(trace, emp), places=6)
+        self.assertEqual(mod.extraire_cle("Team 35 · clé ORCHIDEE.png"), "ORCHIDEE")
 
 if __name__ == '__main__':
     unittest.main()
