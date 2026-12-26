@@ -16,8 +16,7 @@ L'objectif est de construire, brique par brique, un outil complet permettant de 
 6. [Brique 3A · RSA jouet (clé publique, clé privée et sécurité)](#brique-3a--rsa-jouet)
 7. [Brique 3B · Empreintes SHA-256 (sens unique et effet avalanche)](#brique-3b--empreintes-sha-256)
 8. [Brique 4 · Biométrie : comparaison d'empreintes digitales (TP Enquête)](#brique-4--biométrie-et-enquête)
-9. [Points corrigés au fil des retours](#points-corrigés-au-fil-des-retours)
-10. [Structure du projet](#structure-du-projet)
+9. [Structure du projet](#structure-du-projet)
 
 ---
 
